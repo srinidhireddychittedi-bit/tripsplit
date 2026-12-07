@@ -1,6 +1,9 @@
 # Deployment
 
-**Status: not deployed.** No Supabase or Vercel project is connected yet.
+**Live:** https://tripsplit-77jn.vercel.app (Vercel project `tripsplit-77jn`, deploys from `main`).
+Database: Supabase project `supabase-indigo-anchor` (Mumbai); all migrations applied through the SQL
+Editor on 7 Dec 2026, so **apply new migrations the same way**, not with `db push`.
+Server functions run in `bom1` (`vercel.json`), next to the database.
 
 ## 1. Supabase
 

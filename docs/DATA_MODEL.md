@@ -1,7 +1,7 @@
 # Data model
 
-Status: implemented in `supabase/migrations`, tested in an embedded Postgres. **Not yet applied to a hosted
-Supabase project.** The SQL is the source of truth; `npm run db:types` regenerates the TypeScript types.
+Status: implemented in `supabase/migrations`, tested in an embedded Postgres and applied to the hosted
+Supabase project. The SQL is the source of truth; `npm run db:types` regenerates the TypeScript types.
 
 Conventions
 

@@ -6,7 +6,7 @@ extras last. Deploy early (Task 1), then deploy after every task's checks pass.
 | Task | Scope | Done when | Rough size |
 |---|---|---|---|
 | 0 | Foundation and docs | Checks pass, committed | done |
-| 1 | Schema, RLS, auth, demo, join flow, app shell, early deploy | Public URL passes the smoke test | built; **deploy pending** |
+| 1 | Schema, RLS, auth, demo, join flow, app shell, early deploy | Public URL passes the smoke test | done, live |
 | 2 | Pure domain logic: money, eligibility, split, balances, settlement, route reconcile | Unit and property tests pass | 2 h |
 | 3 | Create trip, invitations UI, members and roles | Two accounts share a trip | 2 h |
 | 4 | Itinerary: stops, reorder (`@dnd-kit` plus up/down buttons), travel modes | Insert-in-middle scenario works | 3 h |

@@ -5,8 +5,8 @@ hackathon (solo; submission 8 December 18:00 IST). Four capabilities: **Plan** (
 travel modes), **Collaborate** (invite, Admin/Member, late joiners, early leavers), **Track** (shared
 expenses), **Settle** (balances, analytics, minimal transfers).
 
-Status: Task 1 built (schema, RLS, auth, demo, join, shell). **No Supabase or Vercel project is
-connected yet** — check `docs/DEPLOYMENT.md`. No money logic, trip creation UI or route editor yet.
+Status: Task 1 done and live at https://tripsplit-77jn.vercel.app (Supabase `supabase-indigo-anchor`; push to `main`
+deploys). No money logic, trip creation UI or route editor yet.
 
 ## Read before changing things
 
@@ -37,6 +37,7 @@ npm run lint
 npm run typecheck
 npm run build
 npm test           # database tests on embedded Postgres
+npm run test:live  # isolation checks against the connected Supabase project
 npm run db:types   # regenerate src/types/database.ts after changing migrations
 ```
 

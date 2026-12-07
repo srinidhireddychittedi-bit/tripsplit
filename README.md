@@ -3,7 +3,9 @@
 Plan a multi-stop group trip, track shared expenses and settle up with as few payments as possible.
 Built for the GDG IIT Patna × Hack2Skill hackathon.
 
-> **Status:** early build, not yet deployed. Working in code: registration, login, a private demo trip,
+**Live:** https://tripsplit-77jn.vercel.app
+
+> **Status:** early build. Working: registration, login, a private demo trip,
 > invitation joining and a trip list, on a secured database. The rest is planned.
 
 ## Planned features
