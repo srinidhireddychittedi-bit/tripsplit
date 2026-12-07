@@ -6,9 +6,9 @@ import { Label } from "@/components/ui/label";
 import { DestinationPreview } from "@/features/map/destination-preview";
 import { useState } from "react";
 import { createTrip } from "./actions";
-import { CURRENCIES, TIME_ZONES } from "./schema";
+import { CURRENCIES, TIME_ZONES } from "./options";
 
-const SELECT = "h-9 w-full rounded-md border border-input bg-background px-2 text-base md:text-sm";
+const SELECT = "field-select";
 
 function Field({
   name,

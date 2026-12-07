@@ -18,8 +18,11 @@ export default async function ExpensePage({
   params: Promise<{ tripId: string; expenseId: string }>;
 }) {
   const { tripId, expenseId } = await params;
-  const { trip, me, canWrite, isAdmin, names } = await loadTrip(tripId, `/expenses/${expenseId}`);
-  const expense = (await listExpenses(trip.id)).find((e) => e.id === expenseId);
+  const [{ trip, me, canWrite, isAdmin, names }, expenses] = await Promise.all([
+    loadTrip(tripId, `/expenses/${expenseId}`),
+    listExpenses(tripId),
+  ]);
+  const expense = expenses.find((e) => e.id === expenseId);
   if (!expense) notFound();
 
   const currency = trip.currency_code;
@@ -29,7 +32,7 @@ export default async function ExpensePage({
 
   return (
     <PageContainer className="grid max-w-xl gap-4">
-      <h1 className="text-2xl font-bold text-primary">{expense.title}</h1>
+      <h1 className="text-primary">{expense.title}</h1>
       {overrides.length > 0 && (
         <ul className="rounded-md border border-coral p-3 text-sm">
           {overrides.map((p) => (

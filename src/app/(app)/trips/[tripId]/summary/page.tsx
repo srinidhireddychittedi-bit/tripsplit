@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { Card, CardContent } from "@/components/ui/card";
 import { summarizeSpending } from "@/domain/analytics";
@@ -17,8 +18,10 @@ const ORANGE = "#eb6834";
 
 export default async function SummaryPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  const { trip, names } = await loadTrip(tripId, "/summary");
-  const expenses = await listExpenses(trip.id);
+  const [{ trip, names }, expenses] = await Promise.all([
+    loadTrip(tripId, "/summary"),
+    listExpenses(tripId),
+  ]);
   const spending = summarizeSpending(
     expenses.map((e) => ({
       amount: e.amount_minor,
@@ -35,11 +38,11 @@ export default async function SummaryPage({ params }: { params: Promise<{ tripId
 
   return (
     <PageContainer className="grid max-w-2xl gap-4">
-      <h1 className="text-2xl font-bold text-primary">Trip summary</h1>
+      <PageHeader eyebrow={trip.name} title="Trip summary" />
       <Card>
         <CardContent className="p-6">
           <p className="text-sm text-muted-foreground">Total spent</p>
-          <p className="text-3xl font-bold text-primary">{money(spending.total)}</p>
+          <p className="text-4xl font-bold tabular-nums text-primary">{money(spending.total)}</p>
           <p className="text-sm text-muted-foreground">{expenses.length} expense(s)</p>
         </CardContent>
       </Card>

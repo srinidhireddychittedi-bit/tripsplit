@@ -11,6 +11,8 @@ const match = (state: string, lat: string, lon: string, name = "Udaipur") => ({
   address: { state, country: "India" },
 });
 
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+
 describe("reading place matches", () => {
   it("keeps one match per region, best first, and drops broken ones", () => {
     const places = parsePlaces([

@@ -19,9 +19,9 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 - Admin override, with a reason, for charging someone outside their membership
 - Balances and the fewest payments needed to settle
 - Totals, paid and consumed per person, spending by category and by day
-- A travel-journal look: soft pastels, original background art and a small monkey mascot
-- An animated globe that turns to your places and draws the route one stop at a time, on the home
-  page, while creating a trip and on the trip page
+- A travel-journal look: postcards, postmarks, ticket-style payments and a small monkey companion
+- A drawn route map on the home and trip pages; **Watch the journey** loads an animated globe that
+  turns to your places and draws the route one stop at a time. It also appears while creating a trip
 
 ## Beyond the brief
 
@@ -40,7 +40,7 @@ Taken from the live demo with sample data.
 Route, expenses, balances and summary:
 
 <p>
-  <img src="docs/screenshots/route.jpg" alt="The trip route on the globe" width="200">
+  <img src="docs/screenshots/route.jpg" alt="The trip with its drawn route" width="200">
   <img src="docs/screenshots/expenses.jpg" alt="Shared expenses" width="200">
   <img src="docs/screenshots/balances.jpg" alt="Suggested payments" width="200">
   <img src="docs/screenshots/summary.jpg" alt="Paid and consumed per person" width="200">
@@ -51,11 +51,17 @@ Route, expenses, balances and summary:
 Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth), d3-geo with
 Natural Earth land shapes (via `world-atlas`) for the globe.
 
+## Performance
+
+The globe and its map data are downloaded only when asked for. Measurements and remaining
+bottlenecks: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## Maps and privacy
 
 Stop names are looked up with [Nominatim](https://nominatim.org/), using
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Only the place name is sent,
-from the server, cached and at most once a second per server instance. No key is needed. The globe
+from the server, cached and at most once a second per server instance.
+The drawn map keeps stop positions true; its hills and contour lines are decoration. No key is needed. The globe
 shows land only, no borders. On the close-up map the trees, hills and boats
 are decoration, not real features. Coordinates are not saved, and if a name is not found or the service
 is down, the trip works as before.

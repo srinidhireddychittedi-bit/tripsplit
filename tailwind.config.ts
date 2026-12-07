@@ -49,16 +49,9 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        chart: {
-          "1": "hsl(var(--chart-1))",
-          "2": "hsl(var(--chart-2))",
-          "3": "hsl(var(--chart-3))",
-          "4": "hsl(var(--chart-4))",
-          "5": "hsl(var(--chart-5))",
-        },
       },
       boxShadow: {
-        soft: "0 14px 40px -22px hsl(30 35% 35% / 0.35), 0 2px 8px -4px hsl(30 35% 35% / 0.12)",
+        soft: "0 10px 30px -22px hsl(30 30% 28% / 0.4)",
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -1,16 +1,7 @@
 import { z } from "zod";
+import { CATEGORIES } from "./categories";
 
-export const CATEGORIES = {
-  stay: "Stay",
-  food: "Food",
-  transport: "Transport",
-  activities: "Activities",
-  shopping: "Shopping",
-  other: "Other",
-} as const;
-
-export const categoryLabel = (category: string) =>
-  CATEGORIES[category as keyof typeof CATEGORIES] ?? category;
+export { CATEGORIES, categoryLabel } from "./categories";
 
 export const expenseSchema = z.object({
   tripId: z.uuid(),

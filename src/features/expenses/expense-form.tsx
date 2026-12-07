@@ -9,9 +9,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { saveExpense } from "./actions";
 import { toMember, type TripPerson } from "./allocation";
-import { CATEGORIES } from "./schema";
+import { CATEGORIES } from "./categories";
 
-const SELECT = "h-9 w-full rounded-md border border-input bg-background px-2 text-base md:text-sm";
+const SELECT = "field-select";
 
 export type ExpenseDraft = {
   version: number | "";

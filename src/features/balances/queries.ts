@@ -1,6 +1,8 @@
+import { isUuid } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";
 
 export async function listSettlements(tripId: string) {
+  if (!isUuid(tripId)) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("settlements")

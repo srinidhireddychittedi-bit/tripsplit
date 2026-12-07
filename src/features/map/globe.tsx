@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  geoContains,
   geoDistance,
   geoGraticule,
   geoInterpolate,
@@ -26,7 +25,9 @@ export type GlobeStop = {
 const SPIN_MS = 1700;
 const ZOOM_MS = 1300;
 const LEG_MS = 700;
-const TOUR_MS = 20000;
+const TOUR_MS = 10000;
+/** About 30 frames a second is smooth enough here and halves the work. */
+const FRAME_MS = 31;
 const RIDE_MS = 2600;
 
 const ease = (t: number) => {
@@ -84,6 +85,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     // A short trip settles into a storybook map; a world tour stays a globe.
     const illustrated = zoom > 1.5;
     let scenery: { kind: SceneryKind; at: LonLat; size: number }[] = [];
+    // The finished map is painted once and then only copied.
+    const base = document.createElement("canvas");
+    let baseKey = "";
+    let coarse: Land | null = null;
 
     const projection = geoOrthographic().clipAngle(90).precision(0.4);
     const path = geoPath(projection, ctx);
@@ -145,6 +150,14 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       });
       busy.push(compass(), [size - 45, size - 18]);
 
+      const outline = new Path2D(geoPath(projection)(land) ?? "");
+      const onLand = (x: number, y: number) => {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const inside = ctx.isPointInPath(outline, x, y);
+        ctx.restore();
+        return inside;
+      };
       const random = seeded(key);
       const cell = 46;
       for (let row = 0; row * cell < size; row++) {
@@ -154,7 +167,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           const pick = random();
           const at = projection.invert?.([x, y]) as LonLat | undefined;
           if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30)) continue;
-          const kinds: SceneryKind[] = geoContains(land, at)
+          const kinds: SceneryKind[] = onLand(x, y)
             ? ["meadow", "tree", "pine", "hill", "tree", "flower", "meadow", "pine"]
             : ["wave", "wave", "wave", "boat", "wave"];
           if (pick > 0.85) continue;
@@ -167,6 +180,40 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       }
       // Ground patches lie under everything else.
       scenery.sort((a, b) => Number(b.kind === "meadow") - Number(a.kind === "meadow"));
+    };
+
+    /** Sea, land, grid and scenery: everything that sits under the route. */
+    const paintGround = (t: number, view: LonLat, open: number, shape: Land | null) => {
+      const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
+      ocean.addColorStop(0, "#eef8fd");
+      ocean.addColorStop(1, "#b9d8ec");
+      ctx.fillStyle = ocean;
+      ctx.fillRect(0, 0, size, size);
+
+      if (shape) {
+        ctx.beginPath();
+        path(shape);
+        // A pale shore around every coast.
+        ctx.strokeStyle = "rgba(255,250,235,0.9)";
+        ctx.lineWidth = 7 * open;
+        if (open > 0) ctx.stroke();
+        ctx.fillStyle = open > 0.5 ? "#dde8c6" : "#d3e3c1";
+        ctx.fill();
+        ctx.strokeStyle = "#a7c493";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      path(graticule);
+      ctx.strokeStyle = `rgba(255,255,255,${0.65 * (1 - open)})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      scenery.forEach(({ kind, at, size: scaleBy }, i) => {
+        const p = screen(at, view);
+        const grow = ease((t - SPIN_MS - ZOOM_MS * 0.6 - i * 14) / 450);
+        if (p) drawScenery(ctx, kind, p[0], p[1], grow * scaleBy);
+      });
     };
 
     const draw = (t: number) => {
@@ -203,36 +250,20 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       frameShape();
       ctx.clip();
 
-      const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
-      ocean.addColorStop(0, "#eef8fd");
-      ocean.addColorStop(1, "#b9d8ec");
-      ctx.fillStyle = ocean;
-      ctx.fillRect(0, 0, size, size);
-
-      if (land) {
-        ctx.beginPath();
-        path(land);
-        // A pale shore around every coast.
-        ctx.strokeStyle = "rgba(255,250,235,0.9)";
-        ctx.lineWidth = 7 * open;
-        if (open > 0) ctx.stroke();
-        ctx.fillStyle = open > 0.5 ? "#dde8c6" : "#d3e3c1";
-        ctx.fill();
-        ctx.strokeStyle = "#a7c493";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+      // Once nothing under the route moves, paint it once and reuse it.
+      const settled = t > legsStart + 1800;
+      const cacheKey = `${size}:${drag}:${land ? 1 : 0}`;
+      if (settled && baseKey === cacheKey) {
+        ctx.drawImage(base, 0, 0, size, size);
+      } else {
+        paintGround(t, view, open, settled ? land : (coarse ?? land));
+        if (settled) {
+          base.width = canvas.width;
+          base.height = canvas.height;
+          base.getContext("2d")!.drawImage(canvas, 0, 0);
+          baseKey = cacheKey;
+        }
       }
-      ctx.beginPath();
-      path(graticule);
-      ctx.strokeStyle = `rgba(255,255,255,${0.65 * (1 - open)})`;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-
-      scenery.forEach(({ kind, at, size: scaleBy }, i) => {
-        const p = screen(at, view);
-        const grow = ease((t - SPIN_MS - ZOOM_MS * 0.6 - i * 14) / 450);
-        if (p) drawScenery(ctx, kind, p[0], p[1], grow * scaleBy);
-      });
 
       // The route, glowing, one leg after another.
       ctx.lineCap = "round";
@@ -241,12 +272,12 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         if (progress === 0) break;
         const all = legPoints(points[i - 1], points[i], view);
         const part = all.slice(0, Math.max(2, Math.ceil(all.length * progress)));
-        ctx.shadowColor = "rgba(255,150,105,0.95)";
-        ctx.shadowBlur = 14;
-        ctx.strokeStyle = "rgba(255,190,160,0.75)";
+        ctx.strokeStyle = "rgba(255,170,130,0.3)";
+        ctx.lineWidth = 12;
+        line(part);
+        ctx.strokeStyle = "rgba(255,200,170,0.8)";
         ctx.lineWidth = 6;
         line(part);
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = "#c9603f";
         ctx.lineWidth = 2.4;
         ctx.setLineDash([2, 7]);
@@ -288,15 +319,16 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           ) ?? [tipX, tipY - 20];
         const angle = Math.atan2(tipY - y, tipX - x);
         const r = 10 * pop;
-        ctx.shadowColor = "rgba(255,140,95,0.9)";
-        ctx.shadowBlur = isEnd ? 16 : 8;
+        ctx.fillStyle = "rgba(255,160,115,0.28)";
+        ctx.beginPath();
+        ctx.arc(x, y, (isEnd ? 16 : 13) * pop, 0, 2 * Math.PI);
+        ctx.fill();
         ctx.fillStyle = isEnd ? "#c9603f" : "#d97b5c";
         ctx.beginPath();
         ctx.arc(x, y, r, angle + 0.75, angle - 0.75 + 2 * Math.PI);
         ctx.lineTo(x + (tipX - x) * pop, y + (tipY - y) * pop);
         ctx.closePath();
         ctx.fill();
-        ctx.shadowBlur = 0;
         ctx.fillStyle = "#fffbf4";
         ctx.beginPath();
         ctx.arc(x, y, r * 0.7, 0, 2 * Math.PI);
@@ -320,12 +352,8 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           [x + 13, y - 10, width, 20],
           [x - width - 13, y - 10, width, 20],
           [x - width / 2, y + 22, width, 20],
-          [x - width / 2, y - 54, width, 20],
-          [x - width / 2, y + 44, width, 20],
           [x - width + 6, y - 32, width, 20],
           [x - 6, y - 32, width, 20],
-          [x - width / 2, y + 66, width, 20],
-          [x - width / 2, y - 76, width, 20],
         ];
         const box = spots.find(
           (spot) =>
@@ -357,11 +385,20 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     };
 
     const elapsed = (now: number) => (still ? end + TOUR_MS : now - (started ?? now));
+    let visible = true;
+    let drawn = 0;
     const tick = (now: number) => {
+      frame = 0;
       started ??= now;
       const t = elapsed(now);
-      draw(t);
-      if (!still && t < end + TOUR_MS) frame = requestAnimationFrame(tick);
+      if (now - drawn >= FRAME_MS) {
+        drawn = now;
+        draw(t);
+      }
+      if (!still && visible && t < end + TOUR_MS) frame = requestAnimationFrame(tick);
+    };
+    const resume = () => {
+      if (!still && visible && !frame && land) frame = requestAnimationFrame(tick);
     };
     const redraw = () => draw(started === null && !still ? 0 : elapsed(performance.now()));
 
@@ -391,23 +428,36 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
 
+    const onScreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) resume();
+      else if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    });
+    onScreen.observe(canvas);
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
-    loadLand(zoom > 3)
-      .catch(() => null)
-      .then((loaded) => {
+    // The light outline moves; the detailed one is only for the finished map.
+    Promise.all([loadLand(false), zoom > 3 ? loadLand(true) : null])
+      .catch(() => [null, null])
+      .then(([light, detailed]) => {
         if (cancelled) return;
-        land = loaded;
+        coarse = light;
+        land = detailed ?? light;
         plant();
         if (still) redraw();
-        else frame = requestAnimationFrame(tick);
+        else resume();
       });
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      onScreen.disconnect();
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);

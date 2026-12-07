@@ -1,9 +1,8 @@
 "use client";
 
-import { Monkey } from "@/components/travel/monkey";
 import { useEffect, useState } from "react";
 import { locatePlace } from "./actions";
-import { Globe } from "./globe";
+import { LazyGlobe } from "./lazy-globe";
 import { MapCredit } from "./map-credit";
 import { preciseName, type Place } from "./places";
 
@@ -54,13 +53,11 @@ export function DestinationPreview({
   return (
     <div
       aria-live="polite"
-      className="grid gap-2 rounded-3xl bg-gradient-to-b from-sky/40 to-lavender/30 p-3 animate-in fade-in zoom-in-95"
+      className="grid gap-2 rounded-2xl bg-sky/40 p-3 motion-safe:animate-in motion-safe:fade-in"
     >
-      {stops.length > 0 && <Globe stops={stops} />}
+      {stops.length > 0 && <LazyGlobe stops={stops} />}
       {(from.loading || to.loading) && (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Monkey hop className="h-10" /> Looking up the map…
-        </p>
+        <p className="text-center text-sm text-muted-foreground">Looking up the map…</p>
       )}
       {fields.map(([field, name, result]) => {
         if (!result.asked) return null;

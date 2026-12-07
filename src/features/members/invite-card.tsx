@@ -17,7 +17,7 @@ export function InviteCard({
   return (
     <Card>
       <CardHeader>
-        <h2 className="font-semibold text-primary">Invite people</h2>
+        <h2 className="text-primary">Invite people</h2>
         <p className="text-sm text-muted-foreground">
           Anyone with the link or code can join. Their joining time is recorded.
         </p>

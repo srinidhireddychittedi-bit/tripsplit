@@ -1,12 +1,15 @@
 import { Logo } from "@/components/logo";
 import { PageContainer } from "@/components/page-container";
 import { SetupNotice } from "@/components/setup-notice";
+import { Horizon } from "@/components/travel/horizon";
 import { Monkey } from "@/components/travel/monkey";
+import { Postmark } from "@/components/travel/postmark";
 import { Button } from "@/components/ui/button";
 import { DemoButton } from "@/features/auth/demo-button";
-import { Globe } from "@/features/map/globe";
+import { TransferRow } from "@/features/balances/transfer-row";
+import { Journey } from "@/features/map/journey";
 import { MapCredit } from "@/features/map/map-credit";
-import { Route, ReceiptText, Scale, Users } from "lucide-react";
+import { RouteSketch } from "@/features/map/route-sketch";
 import Link from "next/link";
 
 // The demo trip's route, with coordinates from OpenStreetMap.
@@ -18,11 +21,11 @@ const SAMPLE_ROUTE = [
   { name: "Udaipur", lat: 24.5787, lon: 73.6863 },
 ];
 
-const FEATURES = [
-  { icon: Route, tint: "bg-sage/70", title: "Plan", text: "Multi-stop routes with a travel mode for every leg." },
-  { icon: Users, tint: "bg-sky/70", title: "Collaborate", text: "Invite friends, including late joiners and early leavers." },
-  { icon: ReceiptText, tint: "bg-peach/70", title: "Track", text: "Split costs only among the people who shared them." },
-  { icon: Scale, tint: "bg-lavender/70", title: "Settle", text: "See who pays whom, with as few payments as possible." },
+const STEPS = [
+  { title: "Plan", text: "Pin every stop and choose how you travel between them." },
+  { title: "Collaborate", text: "Share a link. Late joiners and early leavers are welcome." },
+  { title: "Track", text: "Each cost is split only among the people who shared it." },
+  { title: "Settle", text: "See who pays whom, in as few payments as possible." },
 ];
 
 export default function Home() {
@@ -34,44 +37,89 @@ export default function Home() {
           <Link href="/auth/login">Sign in</Link>
         </Button>
       </header>
-      <PageContainer className="grid gap-12 py-10 sm:py-16">
+
+      <PageContainer className="grid gap-16 py-6 sm:gap-24 sm:py-12">
         <SetupNotice />
-        <div className="grid items-center gap-8 lg:grid-cols-[3fr_2fr]">
-        <section className="grid justify-items-start gap-6">
-          <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-primary sm:text-5xl">
-            Plan the trip together. <span className="italic text-coral">Settle up</span> without the spreadsheet.
-          </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">
-            One shared place for your group&apos;s route, expenses and who owes whom.
-          </p>
-          <div className="flex flex-wrap items-start gap-3">
-            <Button asChild size="lg" className="bg-coral text-coral-foreground hover:bg-coral/90">
-              <Link href="/auth/sign-up">Get started</Link>
-            </Button>
-            <DemoButton variant="outline" size="lg" />
-          </div>
-          <Monkey hop />
-        </section>
-        <figure className="grid gap-2">
-          <Globe stops={SAMPLE_ROUTE} />
-          <figcaption className="text-center text-sm italic text-muted-foreground">
-            Delhi to Udaipur, one stop at a time.
-          </figcaption>
-          <MapCredit />
-        </figure>
-        </div>
-        <section aria-label="What you can do" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, tint, title, text }) => (
-            <div key={title} className="grid content-start gap-2 rounded-3xl border border-white/70 bg-card/85 p-5 shadow-soft">
-              <span className={`grid size-10 place-items-center rounded-2xl ${tint}`}>
-                <Icon className="size-5 text-primary" aria-hidden />
-              </span>
-              <h2 className="font-semibold text-primary">{title}</h2>
-              <p className="text-sm text-muted-foreground">{text}</p>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+          <section className="grid justify-items-start gap-5">
+            <p className="eyebrow">A shared travel journal</p>
+            <h1 className="text-[3.25rem] leading-[0.98] text-primary sm:text-[4.5rem]">
+              Plan the trip together. <em className="text-coral">Settle up</em> without the
+              spreadsheet.
+            </h1>
+            <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+              One quiet place for your group&apos;s route, its costs and who owes whom.
+            </p>
+            <div className="flex flex-wrap items-start gap-3 pt-1">
+              <Button asChild size="lg">
+                <Link href="/auth/sign-up">Get started</Link>
+              </Button>
+              <DemoButton variant="outline" size="lg" />
             </div>
-          ))}
+          </section>
+
+          {/* A postcard from the sample trip */}
+          <figure className="relative mx-auto w-full max-w-md rounded-2xl border bg-card p-3 shadow-soft sm:rotate-1">
+            <div className="stamp absolute -left-2 -top-8 z-10 grid size-[4.5rem] -rotate-6 place-items-center bg-peach">
+              <Monkey className="h-14" />
+            </div>
+            <Journey stops={SAMPLE_ROUTE}>
+              <RouteSketch stops={SAMPLE_ROUTE} />
+            </Journey>
+            <figcaption className="mt-2 flex items-end justify-between gap-3 border-t border-dashed pt-3">
+              <span>
+                <span className="block font-[family-name:var(--font-display)] text-2xl italic text-primary">
+                  Greetings from Rajasthan
+                </span>
+                <span className="text-sm text-muted-foreground">Delhi to Udaipur, five stops</span>
+              </span>
+              <Postmark date="2026-12-03" />
+            </figcaption>
+            <MapCredit />
+          </figure>
+        </div>
+
+        <section aria-labelledby="how" className="grid gap-8">
+          <div className="grid gap-1">
+            <p className="eyebrow">The itinerary</p>
+            <h2 id="how" className="text-4xl text-primary">
+              From first pin to last payment
+            </h2>
+          </div>
+          <ol className="grid gap-8 sm:grid-cols-4 sm:gap-5">
+            {STEPS.map(({ title, text }, i) => (
+              <li key={title} className="grid content-start gap-2">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-coral bg-card font-semibold text-coral">
+                    {i + 1}
+                  </span>
+                  <span className="trail flex-1" aria-hidden />
+                </div>
+                <h3 className="text-lg font-semibold text-primary">{title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="grid items-center gap-8 lg:grid-cols-2">
+          <div className="grid gap-2">
+            <p className="eyebrow">Settling up</p>
+            <h2 className="text-4xl text-primary">The trip ends. The maths is already done.</h2>
+            <p className="max-w-md text-muted-foreground">
+              Close the trip, pay each other, and mark every payment so nobody has to ask twice.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <p className="text-sm text-muted-foreground">For example:</p>
+            <ul className="grid gap-3">
+              <TransferRow from="Riya" to="Aman" amount="₹1,700.00" />
+              <TransferRow from="Neha" to="Aman" amount="₹300.00" />
+            </ul>
+          </div>
         </section>
       </PageContainer>
+      <Horizon />
     </>
   );
 }

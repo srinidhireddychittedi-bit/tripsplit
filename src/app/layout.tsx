@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { TravelBackdrop } from "@/components/travel/backdrop";
-import { Fraunces, Geist } from "next/font/google";
+import { Figtree, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,18 +7,17 @@ export const metadata: Metadata = {
   description: "Plan group trips, split expenses and settle up.",
 };
 
-export const viewport: Viewport = { themeColor: "#faf5ec" };
+export const viewport: Viewport = { themeColor: "#f7f2e9" };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  display: "swap",
-  subsets: ["latin"],
-});
-
-const display = Fraunces({
+// Two families only. next/font serves them from this site and sizes a
+// fallback to match, so text shows at once without jumping.
+const sans = Figtree({ subsets: ["latin"], display: "swap" });
+const display = Instrument_Serif({
   variable: "--font-display",
-  display: "swap",
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export default function RootLayout({
@@ -27,10 +25,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.className} ${display.variable} antialiased`}>
-        <TravelBackdrop />
-        {children}
-      </body>
+      <body className={`${sans.className} ${display.variable} antialiased`}>{children}</body>
     </html>
   );
 }

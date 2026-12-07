@@ -22,7 +22,7 @@ export function BarList({
   return (
     <Card>
       <CardHeader>
-        <h2 className="font-semibold text-primary">{title}</h2>
+        <h2 className="text-primary">{title}</h2>
         {series.length > 1 && (
           <ul className="flex gap-4 text-sm">
             {series.map((s) => (

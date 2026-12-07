@@ -42,7 +42,7 @@ export function History({
   return (
     <Card>
       <CardHeader>
-        <h2 className="font-semibold text-primary">Membership history</h2>
+        <h2 className="text-primary">Membership history</h2>
       </CardHeader>
       <CardContent>
         {changes.length === 0 ? (

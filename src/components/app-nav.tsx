@@ -1,5 +1,6 @@
 "use client";
 
+import { NavPending } from "@/components/nav-pending";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, UserPlus } from "lucide-react";
 import Link from "next/link";
@@ -31,12 +32,13 @@ export function AppNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-1 flex-col items-center gap-1 py-2 text-xs text-muted-foreground sm:flex-row sm:gap-2 sm:rounded-md sm:px-3 sm:text-sm",
+              "relative flex flex-1 flex-col items-center gap-1 py-2 text-xs text-muted-foreground sm:flex-row sm:gap-2 sm:rounded-md sm:px-3 sm:text-sm",
               active && "font-semibold text-primary sm:bg-secondary",
             )}
           >
             <Icon className="size-5 sm:size-4" aria-hidden />
             {label}
+            <NavPending />
           </Link>
         );
       })}

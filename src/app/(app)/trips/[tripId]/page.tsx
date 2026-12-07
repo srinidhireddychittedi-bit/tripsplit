@@ -1,13 +1,14 @@
 import { PageContainer } from "@/components/page-container";
+import { PageHeader } from "@/components/page-header";
 import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { RoutePreview } from "@/features/map/route-preview";
 import { RouteCard } from "@/features/route/route-card";
 import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
-import { Users } from "lucide-react";
+import { Plus, Scale, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -28,30 +29,51 @@ export default async function TripPage({
 
   return (
     <PageContainer className="grid gap-4">
-      <div className="grid gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-primary">{trip.name}</h1>
-          {me && <Badge variant="outline">{me.role === "admin" ? "Admin" : "Member"}</Badge>}
-          {trip.is_demo && <Badge variant="secondary">Demo</Badge>}
-          {trip.status === "closed" && <Badge>Closed</Badge>}
-        </div>
+      <PageHeader eyebrow="The journey" title={trip.name}>
         <p className="text-sm text-muted-foreground">
           {formatDate(trip.start_date)} – {formatDate(trip.end_date)} · {trip.currency_code} · times in{" "}
           {trip.timezone}
         </p>
-      </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          {me && <Badge variant="outline">{me.role === "admin" ? "Admin" : "Member"}</Badge>}
+          {trip.is_demo && <Badge variant="secondary">Demo</Badge>}
+          {trip.status === "closed" && <Badge>Closed</Badge>}
+        </div>
+      </PageHeader>
+
+      <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
+        {canWrite && (
+          <Button asChild>
+            <Link href={`/trips/${trip.id}/expenses/new`}>
+              <Plus aria-hidden /> Add expense
+            </Link>
+          </Button>
+        )}
+        {canWrite && me?.role === "admin" && !trip.is_demo && (
+          <Button asChild variant="outline">
+            <Link href={`/trips/${trip.id}/members`}>
+              <UserPlus aria-hidden /> Invite friends
+            </Link>
+          </Button>
+        )}
+        <Button asChild variant="outline">
+          <Link href={`/trips/${trip.id}/balances`}>
+            <Scale aria-hidden /> {trip.status === "closed" ? "Confirm payments" : "See balances"}
+          </Link>
+        </Button>
+      </nav>
 
       {welcome && (
-        <div role="status" className="flex items-center gap-4 rounded-3xl bg-peach/60 px-5 py-3">
+        <div role="status" className="flex items-center gap-4 rounded-2xl bg-peach/50 px-5 py-3">
           <Monkey hop className="h-20" />
           <p className="text-sm">
             <span className="block text-base font-semibold text-primary">Your trip is ready!</span>
-            Invite your friends from Members, then add your stops below.
+            Invite your friends with the button above, then add your stops below.
           </p>
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
         <RoutePreview
           route={[...trip.route_stops]
             .sort((a, b) => a.position - b.position)
@@ -64,16 +86,16 @@ export default async function TripPage({
       </div>
 
       <Card>
-        <CardHeader>
-          <h2 className="font-semibold text-primary">People</h2>
-          <p className="text-sm text-muted-foreground">
-            {travelling.map((m) => m.display_name).join(", ")}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
+        <CardContent className="flex flex-wrap items-center gap-3 p-5">
+          <div className="mr-auto">
+            <h2 className="text-primary">Travelling together</h2>
+            <p className="text-sm text-muted-foreground">
+              {travelling.map((m) => m.display_name).join(", ")}
+            </p>
+          </div>
+          <Button asChild variant="outline">
             <Link href={`/trips/${trip.id}/members`}>
-              <Users aria-hidden /> Members and invitations
+              <Users aria-hidden /> Members
             </Link>
           </Button>
         </CardContent>

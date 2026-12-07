@@ -15,7 +15,7 @@ export default async function NewTripPage() {
     <PageContainer className="max-w-xl">
       <Card>
         <CardHeader>
-          <h1 className="text-2xl font-bold text-primary">New trip</h1>
+          <h1 className="text-primary">New trip</h1>
           <p className="text-sm text-muted-foreground">You will be its admin.</p>
         </CardHeader>
         <CardContent>

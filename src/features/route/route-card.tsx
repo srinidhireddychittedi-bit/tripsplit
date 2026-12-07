@@ -10,7 +10,7 @@ import { StopFields } from "./stop-fields";
 
 type Trip = NonNullable<Awaited<ReturnType<typeof getTrip>>>;
 
-const SELECT = "h-9 w-full rounded-md border border-input bg-background px-2 text-base md:text-sm";
+const SELECT = "field-select";
 
 function stay(minutes: number) {
   const hours = Math.floor(minutes / 60);
@@ -27,7 +27,12 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
   return (
     <Card>
       <CardHeader>
-        <h2 className="font-semibold text-primary">Route</h2>
+        <h2 className="text-primary">Your route</h2>
+        {canEdit && (
+          <p className="text-sm text-muted-foreground">
+            Edit a stop, choose how you travel, or add a new place.
+          </p>
+        )}
       </CardHeader>
       <CardContent className="grid gap-4">
         <ol className="grid gap-1">
@@ -40,15 +45,27 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             ].filter(Boolean);
 
             return (
-              <li key={stop.id}>
-                <p className="font-medium">{stop.name}</p>
+              <li key={stop.id} className="relative pl-10">
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 grid size-7 place-items-center rounded-full border-2 border-coral bg-card text-xs font-semibold text-coral"
+                >
+                  {index + 1}
+                </span>
+                {index < stops.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-[13px] top-8 border-l-2 border-dashed border-coral/40"
+                  />
+                )}
+                <p className="pt-0.5 font-semibold">{stop.name}</p>
                 {details.length > 0 && (
                   <p className="text-sm text-muted-foreground">{details.join(" · ")}</p>
                 )}
                 {stop.notes && <p className="text-sm">{stop.notes}</p>}
                 {canEdit && (
-                  <details className="text-sm">
-                    <summary className="cursor-pointer py-1 text-primary">Edit stop</summary>
+                  <details className="reveal pt-1 text-sm">
+                    <summary>Edit stop</summary>
                     <div className="grid gap-3 py-2">
                       <ActionForm
                         action={updateStop}
@@ -103,14 +120,14 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                   </details>
                 )}
                 {leg && (
-                  <div className="border-l-2 border-coral py-2 pl-3 text-sm">
+                  <div className="grid justify-items-start gap-1 py-3 text-sm">
                     <p className="text-muted-foreground">
                       {MODES[leg.mode as keyof typeof MODES] ?? "Travel mode not chosen"}
                       {leg.notes && ` · ${leg.notes}`}
                     </p>
                     {canEdit && (
-                      <details>
-                        <summary className="cursor-pointer py-1 text-primary">
+                      <details className="reveal justify-self-stretch">
+                        <summary>
                           {leg.mode ? "Change travel" : "Choose travel mode"}
                         </summary>
                         <div className="py-2">
@@ -159,8 +176,8 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
         </ol>
 
         {canEdit && (
-          <details className="rounded-md border p-3 text-sm">
-            <summary className="cursor-pointer font-medium text-primary">Add a stop</summary>
+          <details className="reveal text-sm">
+            <summary>Add a stop</summary>
             <div className="pt-3">
               <ActionForm
                 action={addStop}

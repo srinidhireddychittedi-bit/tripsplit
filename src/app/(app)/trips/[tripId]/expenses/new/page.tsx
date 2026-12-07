@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { dateInTimeZone } from "@/domain";
 import { ExpenseForm } from "@/features/expenses/expense-form";
@@ -14,7 +15,7 @@ export default async function NewExpensePage({ params }: { params: Promise<{ tri
 
   return (
     <PageContainer className="grid max-w-xl gap-4">
-      <h1 className="text-2xl font-bold text-primary">Add expense</h1>
+      <PageHeader eyebrow={trip.name} title="Add expense" />
       <ExpenseForm
         tripId={trip.id}
         // Fixed for this page view, so a double submit cannot add it twice.

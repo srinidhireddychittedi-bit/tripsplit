@@ -1,8 +1,10 @@
 import { dateInTimeZone, type LedgerExpense } from "@/domain";
+import { isUuid } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";
 
 /** The trip's expenses that are not deleted, newest first. */
 export async function listExpenses(tripId: string) {
+  if (!isUuid(tripId)) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("expenses")

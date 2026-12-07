@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/action-form";
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { formatMoney } from "@/domain";
 import { closeTrip, reopenTrip, setPaid } from "@/features/balances/actions";
 import { settlementPosition } from "@/features/balances/position";
 import { listSettlements, type Settlement } from "@/features/balances/queries";
+import { SettlementSteps } from "@/features/balances/steps";
 import { TransferRow } from "@/features/balances/transfer-row";
 import { listExpenses, toLedger } from "@/features/expenses/queries";
 import { loadTrip } from "@/features/trips/context";
@@ -17,10 +19,10 @@ export const metadata: Metadata = { title: "Balances" };
 
 export default async function BalancesPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  const { trip, me, names } = await loadTrip(tripId, "/balances");
-  const [expenses, settlements] = await Promise.all([
-    listExpenses(trip.id),
-    listSettlements(trip.id),
+  const [{ trip, me, names }, expenses, settlements] = await Promise.all([
+    loadTrip(tripId, "/balances"),
+    listExpenses(tripId),
+    listSettlements(tripId),
   ]);
   const position = settlementPosition(
     trip.trip_members.map((m) => m.id),
@@ -88,12 +90,13 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
 
   return (
     <PageContainer className="grid max-w-2xl gap-4">
-      <h1 className="text-2xl font-bold text-primary">Balances</h1>
+      <PageHeader eyebrow={trip.name} title="Balances" />
+      <SettlementSteps current={closed ? 2 : expenses.length > 0 ? 1 : 0} />
 
       {closed ? (
         <Card>
           <CardHeader>
-            <h2 className="font-semibold text-primary">Final settlement</h2>
+            <h2 className="text-primary">Final settlement</h2>
             <p className="text-sm text-muted-foreground">
               {settlements.length === 0
                 ? "The trip is closed and nobody owes anything."
@@ -124,7 +127,7 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
         <>
           <Card>
             <CardHeader>
-              <h2 className="font-semibold text-primary">Settle up</h2>
+              <h2 className="text-primary">Settle up</h2>
               <p className="text-sm text-muted-foreground">
                 {plan.transactionCount === 0
                   ? "Everyone is square."
@@ -155,10 +158,8 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
                   </ul>
                 )}
                 {isAdmin && (
-                  <details className="rounded-md border p-3 text-sm">
-                    <summary className="cursor-pointer font-medium text-primary">
-                      Close the trip
-                    </summary>
+                  <details className="reveal text-sm">
+                    <summary>Close the trip</summary>
                     <div className="grid gap-3 pt-3">
                       <p>
                         Closing saves these payments so they can be marked as paid. Expenses,
@@ -179,7 +180,7 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
           {paid.length > 0 && (
             <Card>
               <CardHeader>
-                <h2 className="font-semibold text-primary">Already paid</h2>
+                <h2 className="text-primary">Already paid</h2>
               </CardHeader>
               <CardContent>
                 <ul className="grid gap-2">{paid.map(row)}</ul>
@@ -191,7 +192,7 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
 
       <Card>
         <CardHeader>
-          <h2 className="font-semibold text-primary">Everyone</h2>
+          <h2 className="text-primary">Everyone</h2>
         </CardHeader>
         <CardContent>
           <ul className="grid gap-3">

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/domain";
 import { expenseDate, listExpenses } from "@/features/expenses/queries";
+import { CategoryIcon } from "@/features/expenses/category-icon";
 import { categoryLabel } from "@/features/expenses/schema";
 import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
@@ -15,21 +17,26 @@ export const metadata: Metadata = { title: "Expenses" };
 
 export default async function ExpensesPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  const { trip, canWrite, names } = await loadTrip(tripId, "/expenses");
-  const expenses = await listExpenses(trip.id);
+  const [{ trip, canWrite, names }, expenses] = await Promise.all([
+    loadTrip(tripId, "/expenses"),
+    listExpenses(tripId),
+  ]);
 
   return (
     <PageContainer className="grid max-w-2xl gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-primary">Expenses</h1>
-        {canWrite && (
-          <Button asChild>
-            <Link href={`/trips/${trip.id}/expenses/new`}>Add expense</Link>
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        eyebrow={trip.name}
+        title="Expenses"
+        action={
+          canWrite && (
+            <Button asChild>
+              <Link href={`/trips/${trip.id}/expenses/new`}>Add expense</Link>
+            </Button>
+          )
+        }
+      />
       {expenses.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed bg-card/85 p-10 text-center">
+        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card p-10 text-center">
           <Monkey hop />
           <p className="text-sm text-muted-foreground">No expenses yet.</p>
         </div>
@@ -38,7 +45,9 @@ export default async function ExpensesPage({ params }: { params: Promise<{ tripI
           {expenses.map((expense) => (
             <li key={expense.id}>
               <Card className="relative transition-colors hover:border-primary">
-                <CardContent className="grid gap-1 p-4">
+                <CardContent className="flex gap-3 p-4">
+                  <CategoryIcon category={expense.category} />
+                  <div className="grid min-w-0 flex-1 gap-1">
                   <div className="flex items-start justify-between gap-3">
                     <Link
                       href={`/trips/${trip.id}/expenses/${expense.id}`}
@@ -61,6 +70,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ tripI
                     {expense.expense_participants.some((p) => p.is_override) && (
                       <Badge variant="outline">Admin override</Badge>
                     )}
+                  </div>
                   </div>
                 </CardContent>
               </Card>

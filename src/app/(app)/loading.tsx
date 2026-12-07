@@ -1,11 +1,13 @@
 import { PageContainer } from "@/components/page-container";
-import { Monkey } from "@/components/travel/monkey";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <PageContainer className="grid justify-items-center gap-3 py-16" aria-busy="true">
-      <Monkey hop />
-      <p className="text-sm text-muted-foreground">Loading…</p>
+    <PageContainer className="grid max-w-2xl gap-4" aria-busy="true">
+      <span className="sr-only">Loading…</span>
+      <Skeleton className="h-11 w-48" />
+      <Skeleton className="h-32" />
+      <Skeleton className="h-24" />
     </PageContainer>
   );
 }

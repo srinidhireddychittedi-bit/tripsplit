@@ -52,8 +52,8 @@ export function MemberCard({
           {member.left_at && <> · Left {formatDateTime(member.left_at, timeZone)}</>}
         </p>
         {canManage && (
-          <details className="text-sm">
-            <summary className="cursor-pointer py-1 font-medium text-primary">Manage</summary>
+          <details className="reveal text-sm">
+            <summary>Manage</summary>
             <div className="mt-3 grid gap-5">
               {active && member.user_id && (
                 <ActionForm

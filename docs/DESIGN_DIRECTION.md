@@ -1,8 +1,27 @@
 # TripSplit design direction
 
-**Status:** first version built on 8 December 2026: pastels, background art, monkey mascot, place
-lookup and the animated globe. [ARCHITECTURE.md](ARCHITECTURE.md#pages-and-design) says where each
-part lives.
+**Status:** second version built on 8 December 2026. The sections below record the original wish;
+"Current design system" says what was built and replaces them where they differ.
+
+## Current design system
+
+| Token | Value | Use |
+|---|---|---|
+| Ivory | `#F7F2E9` | page |
+| Cream | `#FFFCF6` | cards |
+| Deep sage | `#2F4A3F` | headings, primary buttons |
+| Soft sage | `#C9D6C0` | landscape, tints |
+| Peach | `#F0CDB8` | stamps, highlights |
+| Terracotta | `#A9553A` | routes, accents, eyebrow labels |
+| Powder blue | `#CFE0EA` | sky, sea |
+| Lavender | `#E4DEEE` | rare tint |
+
+- Two fonts: Instrument Serif (headings, one weight) and Figtree (interface and all money).
+- Travel pieces, each with a job: postcard (route preview), postmark (trip start date), ticket (a
+  payment), trail (order of steps), horizon (foot of home, dashboard and sign-in), vignette (trip card).
+- The monkey appears on the home stamp, empty states, "trip ready" and not-found. It hops three
+  times, then rests.
+- No fixed or blurred background art, no looping decoration.
 
 ## The idea: a dreamy, Pinterest-inspired travel experience
 
@@ -72,7 +91,7 @@ assets with a licence that allows this use), not an existing character.
 | What is sent | The place name only, from the server. |
 | Coordinates | Not saved. No migration. |
 | Several matches | The best is shown with its region; the new-trip form offers the others, and a stop can be renamed with a region. Unknown names are listed, not drawn. |
-| Globe | Canvas with d3-geo, land only. Reduced motion draws the finished route once. |
+| Globe | Canvas with d3-geo, land only, loaded on request. Reduced motion draws the finished route once. |
 | Close-up | An illustrated map: coastlines and places are real; trees, hills, flowers, waves and boats are decoration and say nothing about the area. |
 
 ## Not built

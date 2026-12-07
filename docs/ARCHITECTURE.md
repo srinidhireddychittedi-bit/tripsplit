@@ -114,11 +114,13 @@ Mobile first: bottom tab bar inside a trip on phones, side navigation on wider s
 Expense entry is a single sheet with the amount focused, payer defaulting to me and
 participants preselected by eligibility. Every list has loading, empty and error states.
 
-Travel-journal look, described in [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): cream surfaces, deep
-sage text, terracotta accent, pastel tints, Fraunces headings and Geist text. Tokens are CSS
-variables in `src/app/globals.css`. Scenery and mascot are in `src/components/travel`, all motion
-respects reduced-motion. The globe and place lookup are in `src/features/map`: names are looked up
-on the server (Nominatim, throttled and cached) and drawn on a canvas; nothing is stored.
+Travel-journal look, described in [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md). Colour tokens and
+shared classes (`eyebrow`, `stamp`, `trail`, `reveal`) are in `src/app/globals.css`; travel artwork is
+in `src/components/travel`. Fonts: Instrument Serif for `h1`/`h2`, Figtree for everything else.
+
+Maps live in `src/features/map`. Names are looked up on the server (Nominatim, throttled and cached;
+nothing stored). `RouteSketch` is server-rendered SVG and costs no script. The canvas globe, d3 and
+the land data load only through `LazyGlobe`. See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Open decisions
 

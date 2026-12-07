@@ -1,9 +1,10 @@
-import { Monkey } from "@/components/travel/monkey";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense } from "react";
-import { Globe } from "./globe";
+import { Journey } from "./journey";
 import { searchPlaces } from "./lookup";
 import { MapCredit } from "./map-credit";
+import { RouteSketch } from "./route-sketch";
 
 type Stop = { name: string; mode: string | null };
 
@@ -28,7 +29,9 @@ async function Preview({ route }: { route: Stop[] }) {
 
   return (
     <>
-      <Globe stops={stops} />
+      <Journey stops={stops}>
+        <RouteSketch stops={stops} />
+      </Journey>
       <ol className="flex flex-wrap justify-center gap-2 text-xs">
         {stops.map((stop, i) => (
           <li key={`${i}-${stop.name}`} className="rounded-full bg-secondary px-3 py-1">
@@ -57,14 +60,15 @@ export function RoutePreview({ route }: { route: Stop[] }) {
   return (
     <Card className="self-start">
       <CardHeader className="pb-2">
-        <h2 className="font-semibold text-primary">Your journey</h2>
+        <h2 className="text-primary">Your journey</h2>
       </CardHeader>
       <CardContent className="grid gap-3">
         <Suspense
           fallback={
-            <div className="grid justify-items-center gap-2 py-8">
-              <Monkey hop />
-              <p className="text-sm text-muted-foreground">Finding your places…</p>
+            <div className="grid gap-3" aria-busy="true">
+              <span className="sr-only">Finding your places…</span>
+              <Skeleton className="aspect-[18/13] w-full" />
+              <Skeleton className="mx-auto h-9 w-44 rounded-full" />
             </div>
           }
         >

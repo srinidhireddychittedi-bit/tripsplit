@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/action-form";
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { leaveTrip } from "@/features/members/actions";
 import { History } from "@/features/members/history";
@@ -9,7 +10,6 @@ import { getTrip } from "@/features/trips/queries";
 import { requireUser } from "@/server/auth";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "Members" };
@@ -39,12 +39,7 @@ export default async function MembersPage({ params }: { params: Promise<{ tripId
 
   return (
     <PageContainer className="grid max-w-2xl gap-4">
-      <div className="grid gap-1">
-        <Link href={`/trips/${trip.id}`} className="text-sm text-primary underline">
-          ← {trip.name}
-        </Link>
-        <h1 className="text-2xl font-bold text-primary">Members</h1>
-      </div>
+      <PageHeader eyebrow={trip.name} title="Members" />
 
       {me?.left_at && (
         <p role="status" className="rounded-md border bg-secondary/40 p-3 text-sm">

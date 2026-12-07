@@ -4,43 +4,36 @@
 
 @layer base {
   :root {
-    --background: 38 60% 96%;
-    --foreground: 230 24% 19%;
-    --card: 40 70% 99%;
-    --card-foreground: 230 24% 19%;
-    --popover: 40 70% 99%;
-    --popover-foreground: 230 24% 19%;
-    /* Deep sage: readable as text and behind white. */
-    --primary: 164 30% 23%;
-    --primary-foreground: 40 70% 98%;
-    --secondary: 96 24% 91%;
-    --secondary-foreground: 164 30% 20%;
-    --muted: 36 35% 92%;
-    --muted-foreground: 230 11% 39%;
-    --accent: 205 55% 92%;
-    --accent-foreground: 164 30% 20%;
-    /* Terracotta peach for accents; dark ink on top of it. */
-    --coral: 13 58% 55%;
-    --coral-foreground: 230 40% 9%;
-    --sage: 110 25% 82%;
-    --sky: 204 60% 86%;
-    --peach: 20 80% 87%;
-    --lavender: 264 50% 89%;
-    --destructive: 0 66% 43%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 32 30% 86%;
-    --input: 30 22% 78%;
-    --ring: 164 30% 35%;
-    --radius: 1rem;
-    --chart-1: 13 58% 55%;
-    --chart-2: 164 30% 33%;
-    --chart-3: 206 45% 48%;
-    --chart-4: 39 65% 48%;
-    --chart-5: 264 32% 56%;
+    /* Ivory paper and cream cards */
+    --background: 39 47% 94%; /* #F7F2E9 */
+    --card: 40 100% 98%; /* #FFFCF6 */
+    --card-foreground: 154 14% 17%;
+    --popover: 40 100% 98%;
+    --popover-foreground: 154 14% 17%;
+    --foreground: 154 14% 17%; /* ink with a hint of green */
+    /* Deep sage: headings, buttons */
+    --primary: 158 22% 24%; /* #2F4A3F */
+    --primary-foreground: 40 100% 98%;
+    --secondary: 98 21% 90%;
+    --secondary-foreground: 158 22% 20%;
+    --muted: 38 34% 90%;
+    --muted-foreground: 150 6% 38%;
+    --accent: 202 38% 91%;
+    --accent-foreground: 158 22% 20%;
+    /* Terracotta: dark enough for text on cream */
+    --coral: 15 50% 44%; /* #A9553A */
+    --coral-foreground: 40 100% 98%;
+    --sage: 98 21% 80%; /* #C9D6C0 */
+    --sky: 202 38% 86%; /* #CFE0EA */
+    --peach: 22 65% 83%; /* #F0CDB8 */
+    --lavender: 262 32% 90%; /* #E4DEEE, used rarely */
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 40 100% 98%;
+    --border: 38 36% 85%; /* #E7DDCC */
+    --input: 36 24% 74%;
+    --ring: 158 22% 34%;
+    --radius: 0.875rem;
   }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
@@ -50,62 +43,66 @@
   body {
     @apply text-foreground;
   }
+  /* The display face has one weight, so bold must not be faked. */
   h1,
   h2 {
     font-family: var(--font-display), Georgia, serif;
-    letter-spacing: -0.01em;
+    font-synthesis: none;
+    letter-spacing: -0.005em;
+  }
+  h1 {
+    font-size: 2.5rem;
+    line-height: 1.05;
+  }
+  h2 {
+    font-size: 1.5rem;
+    line-height: 1.15;
   }
 }
 
-/* Scenery sits behind everything and never catches clicks. */
-.travel-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 36rem at 8% -8%, hsl(var(--peach) / 0.75), transparent 62%),
-    radial-gradient(54rem 34rem at 104% 6%, hsl(var(--sky) / 0.8), transparent 62%),
-    radial-gradient(50rem 34rem at 96% 100%, hsl(var(--lavender) / 0.7), transparent 60%),
-    radial-gradient(48rem 32rem at -6% 92%, hsl(var(--sage) / 0.6), transparent 60%);
+@layer components {
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-coral;
+  }
+  /* A postage stamp: the dotted border bites the edge into perforations. */
+  .stamp {
+    border: 5px dotted hsl(var(--card));
+    background-clip: border-box;
+  }
+  /* A dotted travel line used to join steps. */
+  .trail {
+    border-top: 2px dashed hsl(var(--coral) / 0.45);
+  }
+  .field-select {
+    @apply h-9 w-full rounded-xl border border-input bg-card px-2 text-base md:text-sm;
+  }
+  /* A disclosure that reads as something you can press. */
+  .reveal > summary {
+    @apply inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-input bg-card px-3 py-1.5 text-sm font-medium text-primary hover:bg-accent;
+  }
+  .reveal > summary::-webkit-details-marker {
+    display: none;
+  }
+  .reveal > summary::after {
+    content: "+";
+    @apply text-coral;
+  }
+  .reveal[open] > summary::after {
+    content: "−";
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .drift {
-    animation: drift 16s ease-in-out infinite alternate;
-  }
-  .drift-slow {
-    animation: drift 26s ease-in-out infinite alternate-reverse;
-  }
-  .bob {
-    animation: bob 7s ease-in-out infinite alternate;
-  }
+  /* A greeting, not a loop: three hops and then rest. */
   .monkey-hop {
-    animation: hop 3.2s ease-in-out infinite;
+    animation: hop 2.4s ease-in-out 3;
     transform-origin: 50% 100%;
-  }
-  .monkey-tail {
-    animation: wag 2.4s ease-in-out infinite alternate;
-    transform-origin: 80px 100px;
   }
 }
 
-@keyframes drift {
-  from { transform: translateX(-14px); }
-  to { transform: translateX(26px); }
-}
-@keyframes bob {
-  from { transform: translateY(-10px); }
-  to { transform: translateY(14px); }
-}
 @keyframes hop {
   0%, 55%, 100% { transform: translateY(0) scale(1); }
   62% { transform: translateY(0) scale(1.05, 0.94); }
-  74% { transform: translateY(-16px) scale(0.97, 1.03); }
+  74% { transform: translateY(-14px) scale(0.97, 1.03); }
   86% { transform: translateY(0) scale(1.04, 0.95); }
-}
-@keyframes wag {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(8deg); }
 }

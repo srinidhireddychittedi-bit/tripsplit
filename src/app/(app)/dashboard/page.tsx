@@ -1,4 +1,6 @@
+import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
+import { Horizon } from "@/components/travel/horizon";
 import { Monkey } from "@/components/travel/monkey";
 import { Button } from "@/components/ui/button";
 import { listMyTrips } from "@/features/trips/queries";
@@ -14,25 +16,36 @@ export default async function DashboardPage() {
   const trips = await listMyTrips();
 
   return (
+    <>
     <PageContainer className="grid gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-primary">Your trips</h1>
-        {!user.isDemo && (
-          <Button asChild>
-            <Link href="/trips/new">New trip</Link>
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Your journal"
+        title="Your trips"
+        action={
+          !user.isDemo && (
+            <Button asChild>
+              <Link href="/trips/new">New trip</Link>
+            </Button>
+          )
+        }
+      />
       {trips.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed bg-card/85 p-10 text-center">
+        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card p-10 text-center">
           <Monkey hop />
-          <p className="font-medium">No trips yet</p>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-primary">No trips yet</h2>
+          <p className="max-w-xs text-sm text-muted-foreground">
             Create a trip and invite your friends, or join theirs with a code.
           </p>
-          <Button asChild variant="outline">
-            <Link href="/join">Join with a code</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            {!user.isDemo && (
+              <Button asChild>
+                <Link href="/trips/new">Create a trip</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link href="/join">Join with a code</Link>
+            </Button>
+          </div>
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
@@ -44,5 +57,7 @@ export default async function DashboardPage() {
         </ul>
       )}
     </PageContainer>
+    <Horizon className="mt-auto" />
+    </>
   );
 }

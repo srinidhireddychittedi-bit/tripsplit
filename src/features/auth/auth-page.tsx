@@ -1,6 +1,7 @@
 import { Logo } from "@/components/logo";
 import { PageContainer } from "@/components/page-container";
 import { SetupNotice } from "@/components/setup-notice";
+import { Horizon } from "@/components/travel/horizon";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { getUser } from "@/server/auth";
@@ -26,12 +27,13 @@ export async function AuthPage({
   const joining = next.startsWith("/join/");
 
   return (
-    <PageContainer className="flex min-h-svh max-w-sm flex-col justify-center gap-6">
+    <div className="flex min-h-svh flex-col">
+    <PageContainer className="flex max-w-sm flex-1 flex-col justify-center gap-6">
       <Logo />
       <SetupNotice />
       <Card>
         <CardHeader>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-primary">
             {isSignUp ? "Create your account" : "Welcome back"}
           </h1>
           {joining && (
@@ -55,5 +57,7 @@ export async function AuthPage({
       </Card>
       {!joining && <DemoButton variant="outline" className="w-full" />}
     </PageContainer>
+    <Horizon />
+    </div>
   );
 }

@@ -117,10 +117,8 @@ const VEHICLES: Record<string, string> = {
 /** The traveller on the current leg; a backpack when no mode is chosen. */
 export function drawVehicle(ctx: Ctx, mode: string | null | undefined, x: number, y: number) {
   ctx.save();
-  ctx.shadowColor = "rgba(255,150,105,0.9)";
-  ctx.shadowBlur = 14;
+  dot(ctx, x, y, 17, "rgba(255,170,130,0.35)");
   dot(ctx, x, y, 13, "#fffbf4");
-  ctx.shadowBlur = 0;
   ctx.font = "15px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
