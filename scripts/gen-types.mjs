@@ -9,7 +9,7 @@ const rows = async (sql) => (await db.query(sql)).rows;
 const TS = {
   uuid: "string", text: "string", date: "string", timestamptz: "string", timestamp: "string",
   int4: "number", int8: "number", float8: "number", numeric: "number",
-  bool: "boolean", jsonb: "Json", void: "undefined",
+  bool: "boolean", jsonb: "Json", void: "undefined", _uuid: "string[]",
 };
 const ts = (type) => {
   if (!TS[type]) throw new Error(`Unmapped type: ${type}`);

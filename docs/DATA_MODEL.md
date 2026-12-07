@@ -260,7 +260,10 @@ the `private` schema (not exposed by the API), which avoids recursive policies.
 | leave_trip | the caller, unless they are the only admin |
 | mark_member_left, set_member_role, correct_membership_times | active admin of that trip |
 | revoke_invitation | active admin |
+| add_stop, update_stop, remove_stop, reorder_stops, set_segment_mode | active members of an open trip (0006) |
+| close_trip, reopen_trip | active admin (0006) |
+| set_settlement_paid | sender, receiver or admin; undo by receiver or admin (0006) |
 
 Membership functions take the member `version` the user was looking at.
 
-Not written yet: route editing, closing a trip, settlements.
+Route functions take the trip `route_version`, `close_trip` the `ledger_version`.

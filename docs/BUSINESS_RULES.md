@@ -112,10 +112,12 @@ shares no code with the algorithm. `settle` returns nothing that fails it.
 **Limitations:** transfers ignore who actually owed whom and any payment preference; only net
 balances count. Several equally small plans may exist; ties are broken by member id.
 
-**Closing a trip** (planned, not built): `close_trip(trip_id, expected_ledger_version, transfers)` re-derives balances
-in the database, verifies the transfers zero them, stores them as `pending` and freezes expenses.
-Marking a transfer paid is allowed for its sender, its receiver or an admin. Reopening (admin)
-discards pending transfers and keeps paid ones.
+**Closing a trip** (in migration 0006; no screens yet): `close_trip(trip_id, expected_ledger_version,
+transfers)` re-derives balances in the database and accepts the transfers only if each person sends
+exactly what they owe or receives exactly what they are owed. It stores them as `pending` and freezes
+the trip. It does not check that they are the fewest; the app computes that. `set_settlement_paid`:
+the sender, receiver or an admin marks paid; only the receiver or an admin undoes it. Reopening
+(admin) discards pending transfers and keeps paid ones, which count towards balances.
 
 ## 7. Route integrity
 

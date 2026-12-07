@@ -624,6 +624,27 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      add_stop: {
+        Args: {
+          p_trip_id: string;
+          p_expected_route_version: number;
+          p_position: number;
+          p_name: string;
+          p_arrival_local?: string;
+          p_departure_local?: string;
+          p_stay_minutes?: number;
+          p_notes?: string;
+        };
+        Returns: string;
+      };
+      close_trip: {
+        Args: {
+          p_trip_id: string;
+          p_expected_ledger_version: number;
+          p_transfers: Json;
+        };
+        Returns: undefined;
+      };
       correct_membership_times: {
         Args: {
           p_member_id: string;
@@ -689,6 +710,27 @@ export type Database = {
         };
         Returns: undefined;
       };
+      remove_stop: {
+        Args: {
+          p_stop_id: string;
+          p_expected_route_version: number;
+        };
+        Returns: undefined;
+      };
+      reopen_trip: {
+        Args: {
+          p_trip_id: string;
+        };
+        Returns: undefined;
+      };
+      reorder_stops: {
+        Args: {
+          p_trip_id: string;
+          p_expected_route_version: number;
+          p_stop_ids: string[];
+        };
+        Returns: undefined;
+      };
       revoke_invitation: {
         Args: {
           p_trip_id: string;
@@ -718,6 +760,35 @@ export type Database = {
           p_member_id: string;
           p_expected_version: number;
           p_role: string;
+        };
+        Returns: undefined;
+      };
+      set_segment_mode: {
+        Args: {
+          p_segment_id: string;
+          p_expected_route_version: number;
+          p_mode?: string;
+          p_notes?: string;
+        };
+        Returns: undefined;
+      };
+      set_settlement_paid: {
+        Args: {
+          p_settlement_id: string;
+          p_expected_version: number;
+          p_paid: boolean;
+        };
+        Returns: undefined;
+      };
+      update_stop: {
+        Args: {
+          p_stop_id: string;
+          p_expected_route_version: number;
+          p_name: string;
+          p_arrival_local?: string;
+          p_departure_local?: string;
+          p_stay_minutes?: number;
+          p_notes?: string;
         };
         Returns: undefined;
       };
