@@ -19,6 +19,24 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 - Balances and the fewest payments needed to settle
 - Totals, paid and consumed per person, spending by category and by day
 
+## Beyond the brief
+
+- One-click private demo: a throwaway account with its own sample trip, so no shared password
+- Every database change goes through a function that re-checks the caller; no direct table writes
+- Two people editing at once get a warning instead of silently overwriting each other
+- Membership time corrections and charge overrides need a reason and are recorded
+- The database re-checks that settlement payments clear every balance before closing a trip
+- Retrying an expense submission cannot create a duplicate
+- Automated tests run the SQL migrations on an embedded Postgres, including access rules
+
+## Screenshots
+
+Taken from the live demo with sample data.
+
+| Route | Expenses | Balances | Summary |
+|---|---|---|---|
+| ![Multi-stop route with travel modes](docs/screenshots/route.jpg) | ![Shared expenses](docs/screenshots/expenses.jpg) | ![Suggested payments](docs/screenshots/balances.jpg) | ![Paid and consumed per person](docs/screenshots/summary.jpg) |
+
 ## Tech stack
 
 Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Realtime).
@@ -66,23 +84,27 @@ trip, so no demo password exists.
 
 - No password reset (it depends on email delivery).
 - No CAPTCHA or automatic cleanup for demo accounts.
-- The route cannot be edited yet, and a trip cannot be closed or payments marked as made.
+- Payments are only recorded; the app does not move money.
 - Changes by others appear on reload.
 - Each person has one membership window per trip; an admin puts a returning person back.
 
-## Late joiners and settlement
+## Late joiners, early leavers and settlement
 
-By default a person is charged only for expenses dated from their join time until their exit time;
-an admin can override this explicitly. Settlement works on net balances and finds the minimum
-number of payments for up to 20 people with open balances. Details:
-[docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
+- A person is charged only for expenses from the time they joined until the time they left. An
+  expense with a date but no time counts on both the joining and leaving days.
+- An admin can charge someone outside that window, with a reason, which is recorded.
+- Later changes to membership never rewrite the shares of expenses already saved.
+- Fixed costs (such as a booking) are split between the people explicitly chosen.
+- Amounts are whole paise. In an equal split, leftover paise go one each to the first members in a
+  fixed order, so shares always add up to the total.
+- Balances are paid minus share, adjusted by payments marked as made. Settlement works on these net
+  balances and finds the fewest payments for up to 20 people with open balances; larger groups use
+  a quick method that is not claimed to be minimal.
+
+Details: [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
 
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) ·
 [Business rules](docs/BUSINESS_RULES.md) · [Plan](docs/IMPLEMENTATION_PLAN.md) ·
 [Testing](docs/TESTING_STRATEGY.md) · [Deployment](docs/DEPLOYMENT.md)
-
-## Still to add before submission
-
-Live URL, extra-features list, screenshots.
