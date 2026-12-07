@@ -14,15 +14,21 @@ export default async function DashboardPage() {
 
   return (
     <PageContainer className="grid gap-6">
-      <h1 className="text-2xl font-bold text-primary">Your trips</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-primary">Your trips</h1>
+        {!user.isDemo && (
+          <Button asChild>
+            <Link href="/trips/new">New trip</Link>
+          </Button>
+        )}
+      </div>
       {trips.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-lg border border-dashed bg-card p-10 text-center">
           <p className="font-medium">No trips yet</p>
           <p className="text-sm text-muted-foreground">
-            Got an invite code from a friend? Join their trip. Creating your own
-            trip is coming in the next update.
+            Create a trip and invite your friends, or join theirs with a code.
           </p>
-          <Button asChild>
+          <Button asChild variant="outline">
             <Link href="/join">Join with a code</Link>
           </Button>
         </div>

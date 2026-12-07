@@ -32,10 +32,11 @@ export async function joinTrip(
   await requireUser(`/join/${key.data}`);
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("join_trip", { p_key: key.data });
+  // Returns the trip id, also for someone who is already a member.
+  const { data, error } = await supabase.rpc("join_trip", { p_key: key.data });
   if (error) {
     return { error: MESSAGES[error.message] ?? "Could not join. Please retry." };
   }
   revalidatePath("/dashboard");
-  redirect("/dashboard");
+  redirect(`/trips/${data}`);
 }

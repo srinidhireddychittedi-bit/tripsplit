@@ -7,7 +7,8 @@ expenses), **Settle** (balances, analytics, minimal transfers).
 
 Status: Task 1 done and live at https://tripsplit-77jn.vercel.app (Supabase `supabase-indigo-anchor`; push to `main`
 deploys). Task 2 done: all money, split, balance, settlement and route rules are in `src/domain` — use them,
-do not re-implement. Import from `@/domain`. No trip creation UI, route editor or expense screens yet.
+do not re-implement. Import from `@/domain`. Task 3 done: trips, invitations, roles,
+leaving and audited time corrections. No route editor, expense or settlement screens yet.
 
 ## Read before changing things
 

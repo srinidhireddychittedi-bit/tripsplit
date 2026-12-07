@@ -6,9 +6,10 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 **Live:** https://tripsplit-77jn.vercel.app
 
 > **Status:** early build. Working: registration, login, a private demo trip,
-> invitation joining and a trip list, on a secured database. The rest is planned.
+> trip creation, invitations, Admin/Member roles, leaving and audited time corrections. Route
+> editing, expenses and settlement screens are next.
 
-## Planned features
+## Features (built and planned)
 
 - Trips with origin, destination, any number of stops and a travel mode for each leg
 - Invite by link or join code; Admin and Member roles; late joiners and early leavers
@@ -62,7 +63,8 @@ trip, so no demo password exists.
 
 - No password reset (it depends on email delivery).
 - No CAPTCHA or automatic cleanup for demo accounts.
-- Trip creation, itinerary editing, expenses, balances and settlement screens are not built yet.
+- Itinerary editing, expenses, balances and settlement screens are not built yet.
+- Each person has one membership window per trip; an admin puts a returning person back.
 
 ## Late joiners and settlement
 

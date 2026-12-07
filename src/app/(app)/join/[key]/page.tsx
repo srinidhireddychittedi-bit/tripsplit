@@ -54,9 +54,7 @@ export default async function InvitationPage({
               <Link href="/join">Enter a code instead</Link>
             </Button>
           ) : invitation.already_member ? (
-            <Button asChild>
-              <Link href="/dashboard">You are already in. Open your trips</Link>
-            </Button>
+            <JoinButton inviteKey={key} label="You are already in. Open the trip" />
           ) : user.isDemo ? (
             <form action={signOut} className="grid gap-2">
               <input

@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CalendarDays, MapPin, Users } from "lucide-react";
+import Link from "next/link";
 import type { TripSummary } from "./queries";
 
 const day = new Intl.DateTimeFormat("en-IN", {
@@ -21,10 +22,13 @@ export function TripCard({
   const me = trip.trip_members.find((member) => member.user_id === userId);
 
   return (
-    <Card>
+    <Card className="relative h-full transition-colors hover:border-primary">
       <CardHeader className="flex-row flex-wrap items-center gap-2 space-y-0">
         <h2 className="mr-auto text-lg font-semibold text-primary">
-          {trip.name}
+          {/* The pseudo-element makes the whole card clickable. */}
+          <Link href={`/trips/${trip.id}`} className="after:absolute after:inset-0">
+            {trip.name}
+          </Link>
         </h2>
         {trip.is_demo && <Badge variant="secondary">Demo</Badge>}
         {me && <Badge variant="outline">{me.role === "admin" ? "Admin" : "Member"}</Badge>}

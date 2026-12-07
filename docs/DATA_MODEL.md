@@ -147,6 +147,7 @@ Constraints: `from_stop_id <> to_stop_id`, `unique (from_stop_id)`, `unique (to_
 | amount_minor | bigint | not null, `> 0 and <= 1000000000000` |
 | category | text | `stay` \| `food` \| `transport` \| `activities` \| `shopping` \| `other` |
 | incurred_at | timestamptz | not null; when the cost applies (check-in time for a pre-booked hotel) |
+| incurred_on | date | null; set when only the date is known |
 | paid_by | uuid | FK `(trip_id, paid_by)` → `trip_members` |
 | split_type | text | `equal` \| `exact` |
 | is_fixed | boolean | not null, default false; cost known in advance |
@@ -171,6 +172,7 @@ Snapshot of who was included in an expense.
 | member_id | uuid | FK `(trip_id, member_id)` → `trip_members` |
 | is_override | boolean | not null, default false; the member was outside their membership window |
 | override_by | uuid | admin member who approved it; set iff `is_override` |
+| override_reason, override_at | text, timestamptz | null; filled for overrides |
 | created_at | timestamptz | not null |
 
 Constraints: `unique (expense_id, member_id)`. Indexes: `(trip_id)`, `(member_id)`.
@@ -255,5 +257,10 @@ the `private` schema (not exposed by the API), which avoids recursive policies.
 | save_expense | active members; edits by creator or admin; overrides by admin |
 | delete_expense | creator or admin |
 | create_demo_trip | anonymous demo users, once each |
+| leave_trip | the caller, unless they are the only admin |
+| mark_member_left, set_member_role, correct_membership_times | active admin of that trip |
+| revoke_invitation | active admin |
 
-Not written yet: route editing, membership changes, closing a trip, settlements.
+Membership functions take the member `version` the user was looking at.
+
+Not written yet: route editing, closing a trip, settlements.

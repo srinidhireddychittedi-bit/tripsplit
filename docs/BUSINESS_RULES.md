@@ -28,7 +28,22 @@ incurred_at >= joined_at AND (left_at IS NULL OR incurred_at < left_at)
 - Only an admin may include an ineligible member. The participant is stored with `is_override = true`
   and `override_by`, and an `expense.override` activity entry is written.
 - Enforced inside `save_expense` (authority); `src/domain/eligibility.ts` mirrors it for UI preselection (a test keeps them in step).
-- `joined_at` is set by the server. An admin may correct `joined_at` / `left_at`; audited.
+- A date-only expense is stored with `expenses.incurred_on`; `incurred_at` then holds local noon,
+  for ordering only. An override stores its reason, admin and time.
+
+**Membership changes**
+
+- `joined_at` and `left_at` come from the server clock (`join_trip`, `leave_trip`,
+  `mark_member_left`).
+- Only `correct_membership_times` changes them afterwards: active admin only, a reason is
+  required, times are wall-clock times in the trip's zone, nothing in the future, departure after
+  joining. An empty departure puts the person back. Before, after, reason and admin are logged.
+- Correction never rewrites shares; it reports how many now fall outside the window.
+- Joins, departures, role changes and corrections are logged in `activity_logs`, which no user can
+  edit.
+- A person has one membership window. Putting someone back therefore counts them as present for
+  the time they were away; use an exact split or leave them out of those expenses.
+- Someone who left cannot rejoin by link; an admin puts them back.
 
 ## 3. Historical allocations are snapshots
 
@@ -45,7 +60,7 @@ incurred_at >= joined_at AND (left_at IS NULL OR incurred_at < left_at)
 member id; the first `r` get `base + 1`, the rest `base`. Deterministic; shares differ by at most
 one minor unit.
 
-**Exact split:** each amount is zero or a positive integer (the database still refuses zero); the sum must equal the total exactly,
+**Exact split:** each amount is zero or a positive integer; the sum must equal the total exactly,
 otherwise the save is rejected (no silent adjustment).
 
 **Fixed costs** (`is_fixed`) use the same two split types with an explicit list of who must pay.

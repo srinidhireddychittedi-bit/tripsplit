@@ -7,7 +7,7 @@ const db = await createDatabase();
 const rows = async (sql) => (await db.query(sql)).rows;
 
 const TS = {
-  uuid: "string", text: "string", date: "string", timestamptz: "string",
+  uuid: "string", text: "string", date: "string", timestamptz: "string", timestamp: "string",
   int4: "number", int8: "number", float8: "number", numeric: "number",
   bool: "boolean", jsonb: "Json", void: "undefined",
 };

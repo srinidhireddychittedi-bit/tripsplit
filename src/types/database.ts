@@ -62,6 +62,8 @@ export type Database = {
           is_override: boolean;
           override_by: string | null;
           created_at: string;
+          override_reason: string | null;
+          override_at: string | null;
         };
         Insert: {
           id?: string;
@@ -71,6 +73,8 @@ export type Database = {
           is_override?: boolean;
           override_by?: string | null;
           created_at?: string;
+          override_reason?: string | null;
+          override_at?: string | null;
         };
         Update: {
           id?: string;
@@ -80,6 +84,8 @@ export type Database = {
           is_override?: boolean;
           override_by?: string | null;
           created_at?: string;
+          override_reason?: string | null;
+          override_at?: string | null;
         };
         Relationships: [
           {
@@ -172,6 +178,7 @@ export type Database = {
           deleted_by: string | null;
           created_at: string;
           updated_at: string;
+          incurred_on: string | null;
         };
         Insert: {
           id?: string;
@@ -190,6 +197,7 @@ export type Database = {
           deleted_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          incurred_on?: string | null;
         };
         Update: {
           id?: string;
@@ -208,6 +216,7 @@ export type Database = {
           deleted_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          incurred_on?: string | null;
         };
         Relationships: [
           {
@@ -615,6 +624,16 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      correct_membership_times: {
+        Args: {
+          p_member_id: string;
+          p_expected_version: number;
+          p_joined_local: string;
+          p_reason: string;
+          p_left_local?: string;
+        };
+        Returns: number;
+      };
       create_demo_trip: {
         Args: never;
         Returns: string;
@@ -657,6 +676,25 @@ export type Database = {
         };
         Returns: string;
       };
+      leave_trip: {
+        Args: {
+          p_trip_id: string;
+        };
+        Returns: undefined;
+      };
+      mark_member_left: {
+        Args: {
+          p_member_id: string;
+          p_expected_version: number;
+        };
+        Returns: undefined;
+      };
+      revoke_invitation: {
+        Args: {
+          p_trip_id: string;
+        };
+        Returns: undefined;
+      };
       save_expense: {
         Args: {
           p_trip_id: string;
@@ -671,8 +709,17 @@ export type Database = {
           p_shares: Json;
           p_is_fixed?: boolean;
           p_notes?: string;
+          p_incurred_on?: string;
         };
         Returns: number;
+      };
+      set_member_role: {
+        Args: {
+          p_member_id: string;
+          p_expected_version: number;
+          p_role: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: Record<never, never>;
