@@ -1,0 +1,54 @@
+# Testing strategy
+
+Current state: there are **no automated tests yet**. Vitest and Playwright are not installed.
+
+## Gates for every task
+
+```bash
+npm run lint
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm run build
+```
+
+From Task 1 on, also `npm test`.
+
+## Levels
+
+**Domain unit tests (Vitest), written first.** Money parsing and formatting, eligibility boundaries
+(exact join and exit instants), equal and exact splits, balances, settlement, route reconciliation.
+
+**Invariant tests over many seeded random inputs:**
+
+- shares sum to the total; equal shares differ by at most one minor unit
+- balances sum to zero
+- applying the transfers zeroes every balance; all transfers positive and between two people
+- exact settlement never uses more transfers than the greedy fallback, and matches a brute-force
+  minimum for up to 7 members
+- after any route operation there are exactly `n - 1` segments joining consecutive stops
+
+**Database tests (against local or a test Supabase project).** Non-members read nothing; members
+cannot write tables directly; non-admins cannot override eligibility or manage members; stale
+versions are rejected; a share total mismatch cannot be committed.
+
+**End-to-end (Playwright), a few paths only.** The brief's sample scenario with two browser
+contexts, on a phone-sized viewport.
+
+## Brief Section 5 checklist (evaluators may test these live)
+
+| Scenario | Covered by |
+|---|---|
+| Joins mid-trip | eligibility unit test, database test, e2e |
+| Leaves early | eligibility unit test, database test |
+| Split among some people | split and balance unit tests |
+| Payer is in the split | balance unit test |
+| Uneven amounts | split invariant test |
+| Circular debts | settlement unit test |
+| Two people editing at once | database version test, manual two-browser check |
+| Stop added between two stops | route unit test, e2e |
+| Travel mode changed | database test, e2e |
