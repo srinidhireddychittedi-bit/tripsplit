@@ -99,7 +99,9 @@ export default async function ExpensePage({
             ))}
           </ul>
           <p className="text-muted-foreground">
-            Only the person who added it or an admin can change it.
+            {trip.status === "closed"
+              ? "This trip is closed, so expenses cannot change."
+              : "Only the person who added it or an admin can change it."}
           </p>
         </div>
       )}
