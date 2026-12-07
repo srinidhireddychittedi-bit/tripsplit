@@ -35,7 +35,7 @@ Taken from the live demo with sample data.
 
 | Route | Expenses | Balances | Summary |
 |---|---|---|---|
-| ![Multi-stop route with travel modes](docs/screenshots/route.jpg) | ![Shared expenses](docs/screenshots/expenses.jpg) | ![Suggested payments](docs/screenshots/balances.jpg) | ![Paid and consumed per person](docs/screenshots/summary.jpg) |
+| <img src="docs/screenshots/route.jpg" alt="Multi-stop route with travel modes" width="200"> | <img src="docs/screenshots/expenses.jpg" alt="Shared expenses" width="200"> | <img src="docs/screenshots/balances.jpg" alt="Suggested payments" width="200"> | <img src="docs/screenshots/summary.jpg" alt="Paid and consumed per person" width="200"> |
 
 ## Tech stack
 
