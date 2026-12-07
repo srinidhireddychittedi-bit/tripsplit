@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   insertStop,
   moveStop,
+  reconcileInsertion,
   reconcileSegments,
   removeStop,
   type Segment,
@@ -83,17 +84,67 @@ beforeEach(async () => {
 });
 
 describe("route editing", () => {
-  it("keeps modes for legs that survive and leaves new legs unchosen", async () => {
+  /** Delhi -train- Jaipur -car- Pushkar -bus- Udaipur */
+  const threeLegs = async () => {
     await add(member, 1, "Jaipur");
     await add(member, 2, "Pushkar");
-    for (const segment of await segments()) await setMode(member, segment.id, "train");
+    const [delhi, jaipur, pushkar] = await stops();
+    for (const [from, mode] of [
+      [delhi.id, "train"],
+      [jaipur.id, "car_cab"],
+      [pushkar.id, "bus"],
+    ]) {
+      await setMode(member, (await segments()).find((g) => g.from_stop_id === from)!.id, mode);
+    }
+  };
+
+  it("gives both halves of a split leg its travel mode and leaves the rest alone", async () => {
+    await threeLegs();
     await add(member, 2, "Ajmer");
     expect(await legs()).toEqual([
-      "Ajmer>Pushkar:?",
+      "Ajmer>Pushkar:car_cab",
       "Delhi>Jaipur:train",
-      "Jaipur>Ajmer:?",
-      "Pushkar>Udaipur:train",
+      "Jaipur>Ajmer:car_cab",
+      "Pushkar>Udaipur:bus",
     ]);
+  });
+
+  it("chooses no mode for a new origin or destination", async () => {
+    await threeLegs();
+    await add(member, 0, "Agra");
+    await add(member, 5, "Jodhpur");
+    expect(await legs()).toEqual([
+      "Agra>Delhi:?",
+      "Delhi>Jaipur:train",
+      "Jaipur>Pushkar:car_cab",
+      "Pushkar>Udaipur:bus",
+      "Udaipur>Jodhpur:?",
+    ]);
+  });
+
+  it("keeps the modes of pairs that stay together when stops are reordered", async () => {
+    await threeLegs();
+    const [delhi, jaipur, pushkar, udaipur] = await stops();
+    // Jaipur and Pushkar move together; only the legs around them are new.
+    await reorder(member, [jaipur.id, pushkar.id, delhi.id, udaipur.id]);
+    expect(await legs()).toEqual([
+      "Delhi>Udaipur:?",
+      "Jaipur>Pushkar:car_cab",
+      "Pushkar>Delhi:?",
+    ]);
+  });
+
+  it("refuses a second edit made from the same version", async () => {
+    const version = (await trip()).route_version;
+    const addAs = (user: User, name: string) =>
+      as(db, user, "select add_stop($1, $2, 1, $3)", [tripId, version, name]);
+    await addAs(admin, "Jaipur");
+    await expect(addAs(member, "Agra")).rejects.toThrow("version_conflict");
+    const [first] = await stops();
+    await expect(
+      as(db, member, "select update_stop($1, $2, 'Overwritten')", [first.id, version]),
+    ).rejects.toThrow("version_conflict");
+    expect((await stops()).map((s) => s.name)).toEqual(["Delhi", "Jaipur", "Udaipur"]);
   });
 
   it("agrees with the domain code through a run of changes", async () => {
@@ -103,10 +154,15 @@ describe("route editing", () => {
       toStopId: g.to_stop_id,
       mode: g.mode,
     }));
-    const apply = (next: string[]) => {
+    const apply = (next: string[], inserted?: string) => {
       order = next;
-      const plan = reconcileSegments(order, model);
-      model = [...plan.keep, ...plan.add.map((s) => ({ ...s, mode: null }))];
+      const plan = inserted
+        ? reconcileInsertion(order, model, inserted)
+        : {
+            ...reconcileSegments(order, model),
+            add: reconcileSegments(order, model).add.map((s) => ({ ...s, mode: null })),
+          };
+      model = [...plan.keep, ...plan.add];
     };
     const key = (s: Segment & { mode: string | null }) => `${s.fromStopId}>${s.toStopId}:${s.mode}`;
     let seed = 7;
@@ -118,7 +174,7 @@ describe("route editing", () => {
         const at = random(order.length + 1);
         await add(admin, at, `Stop ${step}`);
         const added = (await stops()).find((s) => !order.includes(s.id))!.id;
-        apply(insertStop(order, added, at));
+        apply(insertStop(order, added, at), added);
       } else if (action === 1) {
         const id = order[random(order.length)];
         await remove(admin, id);
@@ -291,7 +347,6 @@ describe("closing and settling", () => {
     const wrong: Transfer[][] = [
       [],
       good.slice(1),
-      [...good, good[0]],
       // Same net effect, but money goes round in a circle.
       [...good, t(ids.member, ids.third, 5), t(ids.third, ids.member, 5)],
       [t(ids.member, ids.third, 300), t(ids.third, ids.admin, 600)],
@@ -307,6 +362,7 @@ describe("closing and settling", () => {
     ]) {
       await expect(close(admin, [bad])).rejects.toThrow("invalid_transfers");
     }
+    await expect(close(admin, [...good, good[0]])).rejects.toThrow("invalid_transfers");
     expect((await trip()).status).toBe("active");
     expect(await settlements()).toHaveLength(0);
   });
@@ -316,6 +372,80 @@ describe("closing and settling", () => {
     await expect(close(member, await plan())).rejects.toThrow("forbidden");
     await expect(close(outsider, await plan())).rejects.toThrow("forbidden");
     await expect(close(admin, await plan(), stale)).rejects.toThrow("version_conflict");
+  });
+
+  it("lets no member close the trip or touch the route once it is closed", async () => {
+    await expect(close(member, await plan())).rejects.toThrow("forbidden");
+    await close(admin, await plan());
+    const [first, last] = await stops();
+    for (const attempt of [
+      () => add(member, 1, "X"),
+      () => remove(member, first.id),
+      () => reorder(member, [last.id, first.id]),
+      async () => setMode(member, (await segments())[0].id, "bus"),
+      async () =>
+        as(db, member, "select update_stop($1, $2, 'X')", [
+          first.id,
+          (await trip()).route_version,
+        ]),
+    ]) {
+      await expect(attempt()).rejects.toThrow("trip_closed");
+    }
+    for (const sql of [
+      "update route_stops set name = 'X'",
+      "delete from route_segments",
+      "update trips set status = 'active'",
+      "update settlements set status = 'paid', paid_at = now()",
+      "delete from settlements",
+      "insert into settlements (trip_id, from_member_id, to_member_id, amount_minor) select trip_id, from_member_id, to_member_id, amount_minor from settlements",
+    ]) {
+      await expect(as(db, member, sql)).rejects.toThrow("permission denied");
+    }
+  });
+
+  it("refuses the same debt split into two rows", async () => {
+    const [one, ...rest] = await plan();
+    const half = { ...one, amount_minor: Number(one.amount_minor) / 2 };
+    await expect(close(admin, [half, half, ...rest])).rejects.toThrow("invalid_transfers");
+  });
+
+  it("records a payment once", async () => {
+    await close(admin, await plan());
+    const [one] = await settlements();
+    await expect(mark(admin, one.id, 1, false)).rejects.toThrow("already_recorded");
+    await mark(admin, one.id, 1);
+    const paidAt = () => rows("select paid_at from settlements where id = $1", [one.id]);
+    const first = await paidAt();
+    await expect(mark(admin, one.id, 2)).rejects.toThrow("already_recorded");
+    expect(await paidAt()).toEqual(first);
+    const log = await rows<{ details: Record<string, unknown> }>(
+      "select details from activity_logs where action = 'settlement.paid'",
+    );
+    expect(log).toHaveLength(1);
+    expect(log[0].details).toMatchObject({
+      from_member_id: one.from_member_id,
+      to_member_id: ids.admin,
+      amount_minor: 300,
+    });
+  });
+
+  it("never records more than is still owed", async () => {
+    // Riya pays Aman 300, then a new cost means Aman owes Riya 100 of it back.
+    await close(admin, await plan());
+    const old = (await settlements()).find((s) => s.from_member_id === ids.member)!;
+    await mark(member, old.id, 1);
+    await as(db, admin, "select reopen_trip($1)", [tripId]);
+    await addExpense(ids.member, [[ids.admin, 400]]);
+    await close(admin, await plan());
+    // Undoing the old payment leaves its 300 larger than what Riya now owes.
+    await mark(admin, old.id, 2, false);
+    await expect(mark(member, old.id, 3)).rejects.toThrow("exceeds_amount_owed");
+
+    // Reopening and closing again recalculates, and everything can be paid.
+    await as(db, admin, "select reopen_trip($1)", [tripId]);
+    await close(admin, await plan());
+    for (const s of await settlements()) await mark(admin, s.id, s.version);
+    expect(await plan()).toEqual([]);
   });
 
   it("lets the right people mark and unmark payments", async () => {

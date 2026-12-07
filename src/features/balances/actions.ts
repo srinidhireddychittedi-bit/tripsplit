@@ -3,6 +3,7 @@
 import type { ActionState } from "@/components/action-form";
 import { listExpenses, toLedger } from "@/features/expenses/queries";
 import { getTrip } from "@/features/trips/queries";
+import { requireUser } from "@/server/auth";
 import { runTripAction, type Client } from "@/server/trip-action";
 import type { z } from "zod";
 import { settlementPosition } from "./position";
@@ -14,6 +15,9 @@ const MESSAGES: Record<string, string> = {
   trip_closed: "This trip is already closed.",
   trip_not_closed: "This trip is open, so payments cannot be changed.",
   version_conflict: "Something changed first. Check the latest figures and try again.",
+  already_recorded: "That payment was already recorded.",
+  exceeds_amount_owed:
+    "That is more than is still owed. Reopen and close the trip to recalculate.",
   transfers_do_not_settle: "The figures changed. Check them and try again.",
 };
 
@@ -31,11 +35,23 @@ const run = <T extends { tripId: string }>(
     errorMessage: (code) => MESSAGES[code] ?? "Could not save that. Please retry.",
   });
 
+/** Checked here as well as in the database, which has the final say. */
+async function isTripAdmin(tripId: string) {
+  const user = await requireUser();
+  const trip = await getTrip(tripId);
+  return !!trip?.trip_members.some(
+    (m) => m.user_id === user.id && m.role === "admin" && m.left_at === null,
+  );
+}
+
+const NOT_ADMIN = { data: null, error: { message: "forbidden" } };
+
 export async function closeTrip(_: ActionState, form: FormData) {
   return run(
     closeTripSchema,
     form,
     async (db, i) => {
+      if (!(await isTripAdmin(i.tripId))) return NOT_ADMIN;
       // The transfers are worked out here, never taken from the browser. The
       // database refuses them if the ledger moved or they do not clear it.
       const [trip, expenses, settlements] = await Promise.all([
@@ -69,7 +85,10 @@ export async function reopenTrip(_: ActionState, form: FormData) {
   return run(
     reopenTripSchema,
     form,
-    (db, i) => db.rpc("reopen_trip", { p_trip_id: i.tripId }),
+    async (db, i) =>
+      (await isTripAdmin(i.tripId))
+        ? db.rpc("reopen_trip", { p_trip_id: i.tripId })
+        : NOT_ADMIN,
     "Trip reopened.",
   );
 }

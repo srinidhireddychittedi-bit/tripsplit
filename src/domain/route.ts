@@ -61,3 +61,20 @@ export function reconcileSegments<T extends Segment>(
     add: wanted.filter((w) => !keep.some((segment) => matches(w, segment))),
   };
 }
+
+/**
+ * Segment changes after one stop is added. Inserted between A and B, both new
+ * journeys take the travel mode A to B had. At either end there is none to take.
+ */
+export function reconcileInsertion<T extends Segment & { mode: string | null }>(
+  stopIds: readonly string[],
+  existing: readonly T[],
+  insertedId: string,
+) {
+  const change = reconcileSegments(stopIds, existing);
+  const at = stopIds.indexOf(insertedId);
+  const split = existing.find(
+    (s) => s.fromStopId === stopIds[at - 1] && s.toStopId === stopIds[at + 1],
+  );
+  return { ...change, add: change.add.map((s) => ({ ...s, mode: split?.mode ?? null })) };
+}

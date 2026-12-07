@@ -112,12 +112,14 @@ shares no code with the algorithm. `settle` returns nothing that fails it.
 **Limitations:** transfers ignore who actually owed whom and any payment preference; only net
 balances count. Several equally small plans may exist; ties are broken by member id.
 
-**Closing a trip** (migration 0006): `close_trip(trip_id, expected_ledger_version,
+**Closing a trip** (migrations 0006 and 0007): `close_trip(trip_id, expected_ledger_version,
 transfers)` re-derives balances in the database and accepts the transfers only if each person sends
 exactly what they owe or receives exactly what they are owed. It stores them as `pending` and freezes
 the trip. It does not check that they are the fewest; the app computes that. `set_settlement_paid`:
 the sender, receiver or an admin marks paid; only the receiver or an admin undoes it. Reopening
 (admin) discards pending transfers and keeps paid ones, which count towards balances.
+From 0007: one stored row per payer and receiver; a payment state is recorded once; marking paid is
+refused if the amount exceeds what the payer still owes or the receiver is still owed.
 
 ## 7. Route integrity
 
@@ -126,8 +128,9 @@ the sender, receiver or an admin marks paid; only the receiver or an admin undoe
 - Insert, delete, move and reorder run as one database function that renumbers positions and then
   reconciles segments: a pair that is still adjacent keeps its segment (and mode); a pair that no
   longer exists is deleted; a new pair is created with mode "not chosen".
-- Example: inserting Ajmer between Jaipur and Pushkar removes Jaipur→Pushkar and creates
-  Jaipur→Ajmer and Ajmer→Pushkar for the user to pick modes.
+- Exception (migration 0007): a stop inserted between two stops gives both new segments the mode the
+  split journey had. Example: Ajmer inserted into Jaipur→Pushkar (car) makes Jaipur→Ajmer and
+  Ajmer→Pushkar both car. Other segments are untouched. A new origin or destination has no mode.
 
 ## 8. Concurrency
 

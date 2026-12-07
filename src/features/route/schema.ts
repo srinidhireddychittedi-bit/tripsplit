@@ -5,8 +5,8 @@ export const MODES = {
   bus: "Bus",
   train: "Train",
   flight: "Flight",
-  bike: "Bike",
-  walk: "Walk",
+  bike: "Bike / two-wheeler",
+  walk: "Walking",
 } as const;
 
 const empty = z.literal("").transform(() => undefined);

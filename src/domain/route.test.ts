@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { insertStop, moveStop, reconcileSegments, removeStop } from "./route";
+import {
+  insertStop,
+  moveStop,
+  reconcileInsertion,
+  reconcileSegments,
+  removeStop,
+} from "./route";
 
 const route = ["delhi", "jaipur", "pushkar", "udaipur"];
 const segments = [
@@ -19,6 +25,20 @@ describe("route changes", () => {
       { fromStopId: "jaipur", toStopId: "ajmer" },
       { fromStopId: "ajmer", toStopId: "pushkar" },
     ]);
+  });
+
+  it("gives both halves of a split journey its travel mode", () => {
+    const change = reconcileInsertion(insertStop(route, "ajmer", 2), segments, "ajmer");
+    expect(change.add.map((s) => s.mode)).toEqual(["car_cab", "car_cab"]);
+    expect(change.keep.map((s) => s.mode)).toEqual(["train", "bus"]);
+  });
+
+  it("has no mode to give a new origin or destination", () => {
+    for (const index of [0, route.length]) {
+      const change = reconcileInsertion(insertStop(route, "agra", index), segments, "agra");
+      expect(change.add.map((s) => s.mode)).toEqual([null]);
+      expect(change.keep).toEqual(segments);
+    }
   });
 
   it("removing a stop joins its neighbours", () => {

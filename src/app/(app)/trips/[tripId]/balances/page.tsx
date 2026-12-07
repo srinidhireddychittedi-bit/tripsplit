@@ -60,7 +60,12 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
       >
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant={done ? "default" : "outline"}>{done ? "Paid" : "Not paid"}</Badge>
-          {s.paid_at && <span>{formatDateTime(s.paid_at, trip.timezone)}</span>}
+          {s.paid_at && (
+            <span>
+              {formatDateTime(s.paid_at, trip.timezone)}
+              {s.marked_by && `, recorded by ${names.get(s.marked_by) ?? "someone"}`}
+            </span>
+          )}
         </p>
         {mayChange && (
           <ActionForm

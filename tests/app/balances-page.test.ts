@@ -45,6 +45,7 @@ vi.mock("@/features/balances/queries", () => ({
       amount_minor: 100,
       status: state.paid ? "paid" : "pending",
       paid_at: state.paid ? "2026-12-07T10:00:00Z" : null,
+      marked_by: state.paid ? "b" : null,
       version: 1,
     },
   ],
@@ -81,6 +82,17 @@ describe("closed trip", () => {
     expect(html).not.toContain("Reopen trip");
     as("a", "admin");
     expect(await render()).toContain("Reopen trip");
+  });
+});
+
+describe("payment record", () => {
+  it("shows who paid whom, how much, when and who recorded it", async () => {
+    state.paid = true;
+    as("c");
+    const html = await render();
+    for (const text of ["Riya", "Aman", "₹1.00", ">Paid<", "recorded by Riya", "7 Dec 2026"]) {
+      expect(html).toContain(text);
+    }
   });
 });
 
