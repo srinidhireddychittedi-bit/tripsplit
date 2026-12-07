@@ -1,9 +1,9 @@
-import { assertMinor, type Minor } from "./money";
-import { compareIds } from "./split";
+import { compareIds } from "./splitting";
+import type { Failure, Position, SettlementResult, SettlementTransfer } from "./types";
+import { verifySettlement } from "./verification";
 
-/** Positive amount: this member is owed. Negative: this member owes. */
-export type Position = { memberId: string; amount: Minor };
-export type Transfer = { from: string; to: string; amount: Minor };
+export type { Position };
+export type Transfer = SettlementTransfer;
 
 export type SettlementPlan = {
   transfers: Transfer[];
@@ -11,7 +11,18 @@ export type SettlementPlan = {
   isMinimal: boolean;
 };
 
-export const EXACT_LIMIT = 18;
+/** Largest group solved exactly by default. */
+export const EXACT_LIMIT = 20;
+/** Beyond this the tables would need hundreds of megabytes, whatever the budget. */
+const HARD_LIMIT = 24;
+
+/**
+ * Work for the exact method is about n * 2^n steps, known before starting. A
+ * step budget (not a clock) keeps results identical on every machine.
+ */
+export const DEFAULT_MAX_OPERATIONS = EXACT_LIMIT * 2 ** EXACT_LIMIT;
+
+export type SettlementOptions = { maxOperations?: number };
 
 /** Largest debtor pays largest creditor until everyone is square. */
 function settleGreedily(positions: readonly Position[]): Transfer[] {
@@ -91,29 +102,61 @@ function settleLarge(positions: readonly Position[]): Transfer[] {
   );
 }
 
+export type SettlementError = "duplicate_member" | "unsafe_amount" | "unbalanced" | "unverified";
+
+const fail = (code: SettlementError, message: string): Failure<SettlementError> => ({
+  ok: false,
+  error: { code, message },
+});
+
 /**
  * Who should pay whom. Works on net positions only, so circular debts cancel.
- * Deterministic: the order of the input does not affect the result.
+ * Deterministic: the order of the input does not affect the result. Every
+ * result is checked by the independent verifier before it is returned.
  */
-export function planSettlement(positions: readonly Position[]): SettlementPlan {
-  let total = 0;
-  const seen = new Set<string>();
-  for (const { memberId, amount } of positions) {
-    assertMinor(amount);
-    if (seen.has(memberId)) throw new RangeError(`Member listed twice: ${memberId}`);
-    seen.add(memberId);
-    total += amount;
+export function settle(
+  positions: readonly Position[],
+  { maxOperations = DEFAULT_MAX_OPERATIONS }: SettlementOptions = {},
+): ({ ok: true } & SettlementResult) | Failure<SettlementError> {
+  if (new Set(positions.map((p) => p.memberId)).size !== positions.length) {
+    return fail("duplicate_member", "A member is listed twice.");
   }
-  if (total !== 0) throw new RangeError("Balances must add up to zero.");
+  let total = 0;
+  for (const { amount } of positions) {
+    total += amount;
+    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(total)) {
+      return fail("unsafe_amount", "Balances must be whole, safe minor units.");
+    }
+  }
+  if (total !== 0) return fail("unbalanced", "Balances must add up to zero.");
 
-  const open = positions
-    .filter((p) => p.amount !== 0)
-    .sort((a, b) => compareIds(a.memberId, b.memberId));
-  const isMinimal = open.length <= EXACT_LIMIT;
-  const transfers = isMinimal
-    ? zeroSumGroups(open).flatMap(settleGreedily)
-    : settleLarge(open);
-
+  const originalBalances = [...positions].sort((a, b) => compareIds(a.memberId, b.memberId));
+  const open = originalBalances.filter((p) => p.amount !== 0);
+  const exact = open.length <= HARD_LIMIT && open.length * 2 ** open.length <= maxOperations;
+  const transfers = exact ? zeroSumGroups(open).flatMap(settleGreedily) : settleLarge(open);
   transfers.sort((a, b) => compareIds(a.from, b.from) || compareIds(a.to, b.to));
-  return { transfers, isMinimal };
+
+  const check = verifySettlement(originalBalances, transfers);
+  if (!check.ok) return fail("unverified", check.errors.join(" "));
+
+  return {
+    ok: true,
+    transfers,
+    transactionCount: transfers.length,
+    algorithm: exact ? "exact" : "greedy",
+    isMinimal: exact,
+    originalBalances,
+    finalBalances: check.finalBalances,
+    verified: true,
+  };
+}
+
+/** `settle` for callers that treat bad input as a programming error. */
+export function planSettlement(
+  positions: readonly Position[],
+  options?: SettlementOptions,
+): SettlementPlan {
+  const result = settle(positions, options);
+  if (!result.ok) throw new RangeError(result.error.message);
+  return { transfers: result.transfers, isMinimal: result.isMinimal };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeBalances, type LedgerExpense } from "./balances";
 import { EXACT_LIMIT, planSettlement, type Position, type Transfer } from "./settlement";
-import { splitEqual } from "./split";
+import { splitEqual } from "./splitting";
 
 /** Seeded generator, so a failure can be reproduced. */
 function random(seed: number) {

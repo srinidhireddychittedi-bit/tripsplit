@@ -8,7 +8,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:types": "node scripts/gen-types.mjs",
-    "test:live": "node --env-file=.env.local tests/live-isolation.mjs"
+    "test:live": "node --env-file=.env.local tests/live-isolation.mjs",
+    "bench": "BENCH=1 vitest run tests/bench"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.1",

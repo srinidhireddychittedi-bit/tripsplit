@@ -3,7 +3,9 @@
  * multiplies or divides a decimal amount: input is parsed as text and output is
  * formatted from text.
  */
-export type Minor = number;
+import type { CurrencyConfig, Minor } from "./types";
+
+export type { Minor };
 
 /** Matches the database limit on an expense. */
 export const MAX_AMOUNT_MINOR: Minor = 1_000_000_000_000;
@@ -15,6 +17,25 @@ export function currencyExponent(currency: string): number {
   if (NO_DECIMALS.includes(currency)) return 0;
   if (THREE_DECIMALS.includes(currency)) return 3;
   return 2;
+}
+
+export function currencyConfig(code: string): CurrencyConfig {
+  if (!/^[A-Z]{3}$/.test(code)) throw new RangeError(`Invalid currency: ${code}`);
+  return { code, exponent: currencyExponent(code) };
+}
+
+/** Adds, refusing to lose precision. */
+export function addMinor(...values: readonly Minor[]): Minor {
+  return values.reduce((total, value) => {
+    assertMinor(value);
+    const next = total + value;
+    assertMinor(next);
+    return next;
+  }, 0);
+}
+
+export function subtractMinor(a: Minor, b: Minor): Minor {
+  return addMinor(a, -b);
 }
 
 export function assertMinor(value: number): asserts value is Minor {
@@ -31,7 +52,11 @@ export type ParsedAmount =
   | { ok: false; error: string };
 
 /** Parses what a person typed, rejecting anything that would need rounding. */
-export function parseAmount(input: string, currency = "INR"): ParsedAmount {
+export function parseAmount(
+  input: string,
+  currency = "INR",
+  { allowZero = false } = {},
+): ParsedAmount {
   const exponent = currencyExponent(currency);
   const [whole, fraction = "", ...rest] = input.trim().split(".");
   if (rest.length > 0 || !WHOLE.test(whole) || !/^\d*$/.test(fraction)) {
@@ -47,7 +72,7 @@ export function parseAmount(input: string, currency = "INR"): ParsedAmount {
     };
   }
   const minor = Number(whole.replaceAll(",", "") + fraction.padEnd(exponent, "0"));
-  if (minor <= 0) {
+  if (minor === 0 && !allowZero) {
     return { ok: false, error: "Amount must be more than zero." };
   }
   if (minor > MAX_AMOUNT_MINOR) {

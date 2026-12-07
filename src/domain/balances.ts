@@ -1,24 +1,8 @@
-import { assertMinor, type Minor } from "./money";
-import type { Share } from "./split";
+import { addMinor, assertMinor } from "./money";
+import type { Failure, LedgerExpense, MemberBalance, Minor, Payment } from "./types";
 
-export type LedgerExpense = {
-  paidBy: string;
-  amount: Minor;
-  shares: readonly Share[];
-};
-
-/** A settlement payment that has actually been made. */
-export type Payment = { from: string; to: string; amount: Minor };
-
-export type Balance = {
-  memberId: string;
-  paid: Minor;
-  consumed: Minor;
-  /** paid - consumed: positive is owed money, negative owes money. */
-  net: Minor;
-  /** What is still open after settlement payments. */
-  outstanding: Minor;
-};
+export type { LedgerExpense, Payment };
+export type Balance = MemberBalance;
 
 /**
  * Derives every member's balance from the ledger. Pass all members, including
@@ -42,6 +26,7 @@ export function computeBalances(
   };
 
   for (const expense of expenses) {
+    if (expense.status === "planned") continue;
     assertMinor(expense.amount);
     let shared = 0;
     for (const share of expense.shares) {
@@ -68,4 +53,52 @@ export function computeBalances(
   }
 
   return [...balances.values()];
+}
+
+export type BalanceSheet = {
+  ok: true;
+  balances: MemberBalance[];
+  /** Everything actually spent. */
+  totalCost: Minor;
+  /** Still owed by debtors, and still owed to creditors. These are equal. */
+  totalPayable: Minor;
+  totalReceivable: Minor;
+};
+
+/**
+ * Balances plus trip totals, with the invariants checked. Bad data produces an
+ * error instead of figures that do not add up.
+ */
+export function calculateBalances(
+  memberIds: readonly string[],
+  expenses: readonly LedgerExpense[],
+  payments: readonly Payment[] = [],
+): BalanceSheet | Failure<"invalid_ledger" | "invariant_violation"> {
+  let balances: MemberBalance[];
+  let totalCost: Minor;
+  try {
+    balances = computeBalances(memberIds, expenses, payments);
+    totalCost = addMinor(
+      ...expenses.filter((e) => e.status !== "planned").map((e) => e.amount),
+    );
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return { ok: false, error: { code: "invalid_ledger", message: error.message } };
+  }
+
+  const sum = (pick: (b: MemberBalance) => Minor) => addMinor(...balances.map(pick));
+  const totalPayable = sum((b) => Math.max(0, -b.outstanding));
+  const totalReceivable = sum((b) => Math.max(0, b.outstanding));
+  if (
+    sum((b) => b.paid) !== totalCost ||
+    sum((b) => b.consumed) !== totalCost ||
+    sum((b) => b.net) !== 0 ||
+    totalPayable !== totalReceivable
+  ) {
+    return {
+      ok: false,
+      error: { code: "invariant_violation", message: "Balances do not reconcile." },
+    };
+  }
+  return { ok: true, balances, totalCost, totalPayable, totalReceivable };
 }

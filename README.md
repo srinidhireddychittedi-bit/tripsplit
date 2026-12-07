@@ -68,7 +68,7 @@ trip, so no demo password exists.
 
 By default a person is charged only for expenses dated from their join time until their exit time;
 an admin can override this explicitly. Settlement works on net balances and finds the minimum
-number of payments for up to 18 people with open balances. Details:
+number of payments for up to 20 people with open balances. Details:
 [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
 
 ## Documentation

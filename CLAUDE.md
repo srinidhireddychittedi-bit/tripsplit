@@ -7,7 +7,7 @@ expenses), **Settle** (balances, analytics, minimal transfers).
 
 Status: Task 1 done and live at https://tripsplit-77jn.vercel.app (Supabase `supabase-indigo-anchor`; push to `main`
 deploys). Task 2 done: all money, split, balance, settlement and route rules are in `src/domain` — use them,
-do not re-implement. No trip creation UI, route editor or expense screens yet.
+do not re-implement. Import from `@/domain`. No trip creation UI, route editor or expense screens yet.
 
 ## Read before changing things
 
@@ -38,6 +38,7 @@ npm run lint
 npm run typecheck
 npm run build
 npm test           # domain tests and database tests on embedded Postgres
+npm run bench      # settlement timings
 npm run test:live  # isolation checks against the connected Supabase project
 npm run db:types   # regenerate src/types/database.ts after changing migrations
 ```
@@ -50,8 +51,9 @@ Port 3000 may be taken by another program; Next then picks the next free port.
 - Integer minor units only (paise). **No floating-point money arithmetic.**
 - `sum(shares) = expense total`; `sum(net balances) = 0`; `net = paid - consumed`.
 - Eligible when `incurred_at >= joined_at && (left_at == null || incurred_at < left_at)`.
-  Overrides are admin-only and audited.
+  Date-only costs count the joining and departure days (trip time zone). Overrides are admin-only and audited.
 - Shares are historical snapshots; membership changes never rewrite them.
+- Settlement is exact up to 20 open balances, else greedy and never called minimal; every plan is verified.
 - Transfers are positive, between different members, and zero all balances.
 - Money is computed by deterministic code, never by an LLM.
 

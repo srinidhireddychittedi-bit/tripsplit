@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeBalances, type LedgerExpense } from "./balances";
 import { eligibleMembers, isEligible } from "./eligibility";
 import { planSettlement } from "./settlement";
-import { splitEqual, splitExact } from "./split";
+import { splitEqual, splitExact } from "./splitting";
 
 describe("eligibility", () => {
   const member = { joinedAt: "2026-12-03T09:00:00+05:30", leftAt: "2026-12-05T18:00:00+05:30" };

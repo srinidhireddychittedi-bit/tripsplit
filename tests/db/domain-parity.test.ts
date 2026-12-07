@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isEligible } from "@/domain/eligibility";
-import { splitEqual } from "@/domain/split";
+import { splitEqual } from "@/domain/splitting";
 import { as, createDatabase, createUser } from "./harness";
 
 describe("the database agrees with the domain code", () => {

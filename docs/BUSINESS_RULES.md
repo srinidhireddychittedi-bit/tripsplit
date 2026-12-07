@@ -21,6 +21,10 @@ incurred_at >= joined_at AND (left_at IS NULL OR incurred_at < left_at)
 ```
 
 - The interval is half-open: eligible at the exact join instant, not at the exact exit instant.
+- A cost known only by **date** counts on both the joining day and the departure day, as
+  calendar dates in the trip's time zone (`evaluateEligibility`, precision `date`).
+- `evaluateEligibility` returns `eligible`, `joined_later`, `left_earlier` or `override` with an
+  explanation. An override names the member, expense, reason, admin and time.
 - Only an admin may include an ineligible member. The participant is stored with `is_override = true`
   and `override_by`, and an `expense.override` activity entry is written.
 - Enforced inside `save_expense` (authority); `src/domain/eligibility.ts` mirrors it for UI preselection (a test keeps them in step).
@@ -41,7 +45,7 @@ incurred_at >= joined_at AND (left_at IS NULL OR incurred_at < left_at)
 member id; the first `r` get `base + 1`, the rest `base`. Deterministic; shares differ by at most
 one minor unit.
 
-**Exact split:** each amount is a positive integer; the sum must equal the total exactly,
+**Exact split:** each amount is zero or a positive integer (the database still refuses zero); the sum must equal the total exactly,
 otherwise the save is rejected (no silent adjustment).
 
 **Fixed costs** (`is_fixed`) use the same two split types with an explicit list of who must pay.
@@ -56,7 +60,8 @@ net_balance = total_paid - total_consumed            (positive: receivable, nega
 outstanding = net_balance + settlements_sent - settlements_received   (paid settlements only)
 ```
 
-- Soft-deleted expenses are excluded.
+- Soft-deleted and planned (not yet spent) expenses are excluded.
+- `calculateBalances` returns an error instead of figures that do not reconcile.
 - `SUM(net_balance) = 0` and `SUM(outstanding) = 0` over all members, including those who left.
 - Balances are derived, never stored.
 
@@ -66,7 +71,7 @@ Every transfer is positive, between two different members, and no larger than th
 outstanding debt or the receiver's outstanding credit. After all transfers every balance is zero.
 Circular debts disappear automatically because only net positions are settled.
 
-**Exact algorithm** (up to 18 members with a non-zero balance):
+**Exact algorithm** (up to 20 members with a non-zero balance):
 
 The minimum number of transfers is `n - k`, where `k` is the largest number of disjoint zero-sum
 groups the balances can be partitioned into.
@@ -78,13 +83,21 @@ groups the balances can be partitioned into.
 4. Settle each group greedily (largest debtor pays largest creditor, ties by member id):
    `size - 1` transfers per group.
 
-Cost is `O(n * 2^n)`: about 4.7 million steps at n = 18.
+Cost is `O(n * 2^n)`: about 21 million steps at n = 20. The limit is a step budget
+(`maxOperations`), not a clock, so every machine gets the same result. Above 24 open balances
+the exact method is never attempted, whatever the budget (memory).
 
-**Fallback** (more than 18): first settle exact opposite pairs, then greedy largest-to-largest
+**Fallback** (over budget): first settle exact opposite pairs, then greedy largest-to-largest
 with ties by member id. At most `n - 1` transfers. Deterministic, but not guaranteed minimal;
 the UI must not claim "minimum" in this case.
 
-**Closing a trip:** `close_trip(trip_id, expected_ledger_version, transfers)` re-derives balances
+**Verification:** `verifySettlement` replays the transfers against the starting balances and
+shares no code with the algorithm. `settle` returns nothing that fails it.
+
+**Limitations:** transfers ignore who actually owed whom and any payment preference; only net
+balances count. Several equally small plans may exist; ties are broken by member id.
+
+**Closing a trip** (planned, not built): `close_trip(trip_id, expected_ledger_version, transfers)` re-derives balances
 in the database, verifies the transfers zero them, stores them as `pending` and freezes expenses.
 Marking a transfer paid is allowed for its sender, its receiver or an admin. Reopening (admin)
 discards pending transfers and keeps paid ones.

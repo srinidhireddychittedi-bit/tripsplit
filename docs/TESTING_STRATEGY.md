@@ -26,7 +26,13 @@ npm test
 ## Levels
 
 **Domain unit tests (Vitest, written).** Money parsing and formatting, eligibility boundaries
-(exact join and exit instants), equal and exact splits, balances, settlement, route reconciliation.
+(exact join and exit instants, date-only days across time zones, overrides, rejoin gaps), equal and
+exact splits, allocation errors, balances, settlement, the independent verifier, route reconciliation,
+and the brief's sample scenario.
+
+**Benchmark:** `npm run bench -- --disableConsoleIntercept` (not part of `npm test`). One run on
+the owner's Mac, 7 December: 0.3 ms (8 members), 1.9 ms (16), 7.1 ms (20), 49.7 ms (22, raised
+budget), 2.7 ms (200, greedy). Timings vary between runs.
 
 **Invariant tests over many seeded random inputs:**
 
