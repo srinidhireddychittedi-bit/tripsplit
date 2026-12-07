@@ -33,9 +33,14 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 
 Taken from the live demo with sample data.
 
-| Route | Expenses | Balances | Summary |
-|---|---|---|---|
-| <img src="docs/screenshots/route.jpg" alt="Multi-stop route with travel modes" width="200"> | <img src="docs/screenshots/expenses.jpg" alt="Shared expenses" width="200"> | <img src="docs/screenshots/balances.jpg" alt="Suggested payments" width="200"> | <img src="docs/screenshots/summary.jpg" alt="Paid and consumed per person" width="200"> |
+Route, expenses, balances and summary:
+
+<p>
+  <img src="docs/screenshots/route.jpg" alt="Multi-stop route with travel modes" width="200">
+  <img src="docs/screenshots/expenses.jpg" alt="Shared expenses" width="200">
+  <img src="docs/screenshots/balances.jpg" alt="Suggested payments" width="200">
+  <img src="docs/screenshots/summary.jpg" alt="Paid and consumed per person" width="200">
+</p>
 
 ## Tech stack
 
