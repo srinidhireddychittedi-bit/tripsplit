@@ -1,6 +1,7 @@
 # Data model
 
-Status: **design only**. No Supabase project is connected and no migration has been run.
+Status: implemented in `supabase/migrations`, tested in an embedded Postgres. **Not yet applied to a hosted
+Supabase project.** The SQL is the source of truth; `npm run db:types` regenerates the TypeScript types.
 
 Conventions
 
@@ -24,8 +25,9 @@ erDiagram
   route_stops ||--o| route_segments : "ends"
   trips ||--o{ expenses : has
   trip_members ||--o{ expenses : pays
-  expenses ||--|{ expense_shares : "split into"
-  trip_members ||--o{ expense_shares : owes
+  expenses ||--|{ expense_participants : includes
+  expense_participants ||--|| expense_shares : owes
+  trip_members ||--o{ expense_participants : "takes part"
   trips ||--o{ settlements : has
   trip_members ||--o{ settlements : "sends / receives"
   trips ||--o{ activity_logs : has
@@ -54,6 +56,7 @@ Indexes: PK only. Visible to the user and to people who share a trip with them.
 | currency_code | char(3) | not null, `^[A-Z]{3}$`, default `INR`; immutable once an expense exists |
 | timezone | text | not null, IANA name, default `Asia/Kolkata`; used for day grouping |
 | status | text | `active` \| `closed`, default `active` |
+| is_demo | boolean | not null, default false |
 | closed_at | timestamptz | null; set iff `status = 'closed'` |
 | created_by | uuid | FK `profiles(id)` |
 | version | integer | not null, default 1; optimistic lock for trip settings |
@@ -71,10 +74,12 @@ Origin and destination are **not** columns: they are the first and last `route_s
 |---|---|---|
 | id | uuid | PK |
 | trip_id | uuid | FK `trips(id)` on delete cascade |
-| user_id | uuid | FK `profiles(id)` |
+| user_id | uuid | FK `profiles(id)`; null only for sample people in a demo trip |
+| display_name | text | not null, 1–80 chars; name shown within this trip |
 | role | text | `admin` \| `member` |
 | joined_at | timestamptz | not null, set by the server on join |
 | left_at | timestamptz | null; `left_at > joined_at` |
+| version | integer | not null, default 1 |
 | created_at, updated_at | timestamptz | not null |
 
 Constraints: `unique (trip_id, user_id)`, `unique (trip_id, id)` (composite FK target).
@@ -87,8 +92,8 @@ Rows are never deleted while the trip exists. A trigger keeps at least one admin
 |---|---|---|
 | id | uuid | PK |
 | trip_id | uuid | FK `trips(id)` on delete cascade |
-| code | text | unique; 10 chars from an unambiguous alphabet (~49 bits), human-typable |
-| token | text | unique; 128-bit random, URL-safe, used in share links |
+| code | text | unique; 10 chars from a 32-symbol unambiguous alphabet (50 bits) |
+| token | text | unique; 32 hex chars (122 random bits), used in share links |
 | expires_at | timestamptz | null |
 | revoked_at | timestamptz | null |
 | created_by | uuid | FK `profiles(id)` |
@@ -154,11 +159,9 @@ Constraints: `from_stop_id <> to_stop_id`, `unique (from_stop_id)`, `unique (to_
 Constraints: `unique (trip_id, id)`.
 Indexes: `(trip_id, incurred_at desc) where deleted_at is null`, `(paid_by)`.
 
-## expense_shares (also records participation)
+## expense_participants
 
-The brief lists `expense_participants` and `expense_shares`. They would share one key
-`(expense_id, member_id)` and could disagree, so this design **merges them**: a row means
-"this member participates, and owes exactly this much".
+Snapshot of who was included in an expense.
 
 | Column | Type | Rules |
 |---|---|---|
@@ -166,15 +169,27 @@ The brief lists `expense_participants` and `expense_shares`. They would share on
 | trip_id | uuid | not null |
 | expense_id | uuid | FK `(trip_id, expense_id)` → `expenses` on delete cascade |
 | member_id | uuid | FK `(trip_id, member_id)` → `trip_members` |
-| share_minor | bigint | not null, `>= 0` |
-| is_override | boolean | not null, default false; true when the member was outside their membership window |
-| override_by | uuid | null; admin member who approved it (set iff `is_override`) |
+| is_override | boolean | not null, default false; the member was outside their membership window |
+| override_by | uuid | admin member who approved it; set iff `is_override` |
 | created_at | timestamptz | not null |
 
-Constraints: `unique (expense_id, member_id)`.
-Indexes: `(member_id)`, `(trip_id)`.
-A **deferred constraint trigger** rejects any commit where
-`sum(share_minor) <> expenses.amount_minor` or an expense has no shares.
+Constraints: `unique (expense_id, member_id)`. Indexes: `(trip_id)`, `(member_id)`.
+
+## expense_shares
+
+What each participant owes.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | uuid | PK |
+| trip_id | uuid | FK `(trip_id, expense_id)` → `expenses` |
+| expense_id, member_id | uuid | FK → `expense_participants (expense_id, member_id)` on delete cascade |
+| share_minor | bigint | not null, `>= 0` |
+| created_at | timestamptz | not null |
+
+Constraints: `unique (expense_id, member_id)`. Indexes: `(trip_id)`, `(member_id)`.
+A **deferred constraint trigger** rejects any commit where an expense has no participants, a
+participant has no share, or the shares do not sum to `amount_minor`.
 
 ## settlements
 
@@ -188,6 +203,7 @@ Transfers snapshotted when a trip is closed, and their payment status.
 | amount_minor | bigint | not null, `> 0` |
 | status | text | `pending` \| `paid`, default `pending` |
 | paid_at, marked_by | timestamptz, uuid | null |
+| version | integer | not null, default 1 |
 | created_at | timestamptz | not null |
 
 Indexes: `(trip_id, status)`.
@@ -213,3 +229,31 @@ Indexes: `(trip_id, created_at desc)`. Insert only from database functions; no u
 
 None required for the core brief. Balances and analytics are **derived** from expenses, shares and
 settlements and are never stored, so they cannot drift.
+
+## Row Level Security
+
+RLS is enabled on all eleven tables. `anon` has no privileges. `authenticated` has `select` only,
+except `update (display_name, avatar_url)` on its own profile.
+
+| Table | Who can read |
+|---|---|
+| profiles | yourself and people who share a trip with you |
+| trip_invitations | active admins of the trip |
+| all other tables | members of the trip, including those who left |
+
+Helpers `is_trip_member`, `is_trip_admin` and `shares_trip_with` are `SECURITY DEFINER` functions in
+the `private` schema (not exposed by the API), which avoids recursive policies.
+
+## Write functions
+
+| Function | Allowed for |
+|---|---|
+| create_trip | registered users |
+| create_invitation | active admin; replaces the previous invitation |
+| get_invitation_preview | any signed-in user holding a valid code or token |
+| join_trip | registered users holding a valid invitation |
+| save_expense | active members; edits by creator or admin; overrides by admin |
+| delete_expense | creator or admin |
+| create_demo_trip | anonymous demo users, once each |
+
+Not written yet: route editing, membership changes, closing a trip, settlements.

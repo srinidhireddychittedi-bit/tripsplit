@@ -3,7 +3,8 @@
 Plan a multi-stop group trip, track shared expenses and settle up with as few payments as possible.
 Built for the GDG IIT Patna × Hack2Skill hackathon.
 
-> **Status:** project foundation. The features below are planned, not yet implemented.
+> **Status:** early build, not yet deployed. Working in code: registration, login, a private demo trip,
+> invitation joining and a trip list, on a secured database. The rest is planned.
 
 ## Planned features
 
@@ -42,7 +43,24 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable (browser-safe) key |
 
-Without these the public pages load but sign-in and protected pages do not work.
+Without these the public pages load but sign-in and protected pages do not work. Database setup,
+deployment and limits: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+```bash
+npm test
+```
+
+## Security and demo access
+
+Row Level Security hides each trip from non-members, and all changes go through database functions
+that check the caller. "Try the demo" gives each visitor a throwaway account and a private sample
+trip, so no demo password exists.
+
+## Known limitations
+
+- No password reset (it depends on email delivery).
+- No CAPTCHA or automatic cleanup for demo accounts.
+- Trip creation, itinerary editing, expenses, balances and settlement screens are not built yet.
 
 ## Late joiners and settlement
 
@@ -55,7 +73,7 @@ number of payments for up to 18 people with open balances. Details:
 
 [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) ·
 [Business rules](docs/BUSINESS_RULES.md) · [Plan](docs/IMPLEMENTATION_PLAN.md) ·
-[Testing](docs/TESTING_STRATEGY.md)
+[Testing](docs/TESTING_STRATEGY.md) · [Deployment](docs/DEPLOYMENT.md)
 
 ## Still to add before submission
 

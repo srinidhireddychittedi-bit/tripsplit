@@ -1,6 +1,9 @@
 # Testing strategy
 
-Current state: there are **no automated tests yet**. Vitest and Playwright are not installed.
+Current state: `npm test` runs database tests (`tests/db`) that apply the real migrations to an
+embedded Postgres (PGlite) with Supabase-like roles and default grants. This does **not** exercise
+Supabase Auth or the Data API; run the smoke test in DEPLOYMENT.md against a real project.
+Playwright is not installed.
 
 ## Gates for every task
 
@@ -16,7 +19,9 @@ npm run typecheck
 npm run build
 ```
 
-From Task 1 on, also `npm test`.
+```bash
+npm test
+```
 
 ## Levels
 
@@ -32,8 +37,8 @@ From Task 1 on, also `npm test`.
   minimum for up to 7 members
 - after any route operation there are exactly `n - 1` segments joining consecutive stops
 
-**Database tests (against local or a test Supabase project).** Non-members read nothing; members
-cannot write tables directly; non-admins cannot override eligibility or manage members; stale
+**Database tests (written).** Non-members read nothing; members
+cannot write tables directly; non-admins cannot override eligibility or create invitations; stale
 versions are rejected; a share total mismatch cannot be committed.
 
 **End-to-end (Playwright), a few paths only.** The brief's sample scenario with two browser
@@ -49,6 +54,6 @@ contexts, on a phone-sized viewport.
 | Payer is in the split | balance unit test |
 | Uneven amounts | split invariant test |
 | Circular debts | settlement unit test |
-| Two people editing at once | database version test, manual two-browser check |
+| Two people editing at once | database version test (done), manual two-browser check |
 | Stop added between two stops | route unit test, e2e |
 | Travel mode changed | database test, e2e |

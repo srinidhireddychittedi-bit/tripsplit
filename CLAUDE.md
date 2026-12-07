@@ -5,7 +5,8 @@ hackathon (solo; submission 8 December 18:00 IST). Four capabilities: **Plan** (
 travel modes), **Collaborate** (invite, Admin/Member, late joiners, early leavers), **Track** (shared
 expenses), **Settle** (balances, analytics, minimal transfers).
 
-Status: foundation only. The code is still the Supabase starter; no database is connected.
+Status: Task 1 built (schema, RLS, auth, demo, join, shell). **No Supabase or Vercel project is
+connected yet** — check `docs/DEPLOYMENT.md`. No money logic, trip creation UI or route editor yet.
 
 ## Read before changing things
 
@@ -14,6 +15,7 @@ Status: foundation only. The code is still the Supabase starter; no database is 
 - `docs/ARCHITECTURE.md` — layers, decisions, security, design, open decisions
 - `docs/IMPLEMENTATION_PLAN.md` — task order
 - `docs/TESTING_STRATEGY.md`
+- `docs/DEPLOYMENT.md` — setup, deploy and smoke test
 
 ## Stack
 
@@ -34,6 +36,8 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run build
+npm test           # database tests on embedded Postgres
+npm run db:types   # regenerate src/types/database.ts after changing migrations
 ```
 
 On the owner's machine Node is at `~/.local/node-v24/bin`; add it to `PATH` if `node` is not found.
@@ -64,9 +68,12 @@ Port 3000 may be taken by another program; Next then picks the next free port.
 - Files `kebab-case`, components `PascalCase`; database `snake_case`.
 - Pass the expected `version` on updates and surface conflicts to the user.
 - Add a dependency only when the code using it is being written.
+- Schema changes are new migration files once the hosted database exists; never edit applied ones.
+- Deploy to production after each task's checks pass.
 - Tests sit next to domain code as `*.test.ts`. Do not report a check as passing unless it was run.
 
 ## Key decisions
 
-Origin and destination are the first and last route stops. `expense_participants` is merged into
-`expense_shares`. Realtime listens to `trips.revision` only. `cacheComponents` is off.
+Origin and destination are the first and last route stops. `expense_participants` records who took
+part, `expense_shares` what each owes. Demo = anonymous user plus private sample trip. Realtime
+(not built yet) will listen to `trips.revision` only. `cacheComponents` is off.

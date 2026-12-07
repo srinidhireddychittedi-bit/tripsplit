@@ -21,9 +21,9 @@ incurred_at >= joined_at AND (left_at IS NULL OR incurred_at < left_at)
 ```
 
 - The interval is half-open: eligible at the exact join instant, not at the exact exit instant.
-- Only an admin may include an ineligible member. The share is stored with `is_override = true`
+- Only an admin may include an ineligible member. The participant is stored with `is_override = true`
   and `override_by`, and an `expense.override` activity entry is written.
-- Enforced twice: in `src/domain` (UI preselection) and inside the database function (authority).
+- Enforced inside `save_expense` (authority); `src/domain` will mirror it for UI preselection.
 - `joined_at` is set by the server. An admin may correct `joined_at` / `left_at`; audited.
 
 ## 3. Historical allocations are snapshots
@@ -122,3 +122,6 @@ discards pending transfers and keeps paid ones.
 | Leave the trip | yes, if another admin remains | yes | — |
 
 A closed trip is read only except for marking settlements paid and reopening.
+
+Demo (anonymous) users are admins of their own sample trip only; they cannot create trips or
+create or use invitations.
