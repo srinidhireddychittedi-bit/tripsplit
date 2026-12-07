@@ -5,16 +5,17 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 
 **Live:** https://tripsplit-77jn.vercel.app
 
-> **Status:** early build. Working: registration, login, a private demo trip,
-> trip creation, invitations, Admin/Member roles, leaving and audited time corrections. Route
-> editing, expenses and settlement screens are next.
+> **Status:** working: accounts, a private demo, trips, invitations, Admin/Member roles, leaving and
+> audited time corrections, expenses (equal and exact splits), balances, settlement suggestions and
+> spending charts. Not built yet: route editing, closing a trip, marking payments, live sync.
 
-## Features (built and planned)
+## Features
 
-- Trips with origin, destination, any number of stops and a travel mode for each leg
 - Invite by link or join code; Admin and Member roles; late joiners and early leavers
-- Equal and exact splits, fixed costs, paise-exact rounding
-- Live balances, category and day-wise charts, minimised settlement
+- Expenses with category, payer and participants; equal or exact split to the paisa; fixed costs
+- Admin override, with a reason, for charging someone outside their membership
+- Balances and the fewest payments needed to settle
+- Totals, paid and consumed per person, spending by category and by day
 
 ## Tech stack
 
@@ -63,7 +64,8 @@ trip, so no demo password exists.
 
 - No password reset (it depends on email delivery).
 - No CAPTCHA or automatic cleanup for demo accounts.
-- Itinerary editing, expenses, balances and settlement screens are not built yet.
+- The route cannot be edited yet, and a trip cannot be closed or payments marked as made.
+- Changes by others appear on reload.
 - Each person has one membership window per trip; an admin puts a returning person back.
 
 ## Late joiners and settlement

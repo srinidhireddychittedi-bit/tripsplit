@@ -29,3 +29,12 @@ export function toLocalInput(instant: string, timeZone: string) {
   const part = (type: string) => parts.find((p) => p.type === type)!.value;
   return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
 }
+
+/** The instant of a wall-clock time ("YYYY-MM-DDTHH:mm") in a zone. */
+export function fromLocalInput(local: string, timeZone: string) {
+  const wall = Date.parse(`${local}:00Z`);
+  const offsetAt = (instant: number) =>
+    Date.parse(`${toLocalInput(new Date(instant).toISOString(), timeZone)}:00Z`) - instant;
+  // The second pass corrects for a daylight-saving change between the two.
+  return new Date(wall - offsetAt(wall - offsetAt(wall))).toISOString();
+}
