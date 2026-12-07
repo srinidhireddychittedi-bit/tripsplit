@@ -429,6 +429,27 @@ describe("closing and settling", () => {
     });
   });
 
+  it("marking or undoing a payment changes no expense or membership data", async () => {
+    await close(admin, await plan());
+    const ledger = async () => ({
+      expenses: await rows("select * from expenses order by id"),
+      participants: await rows(
+        "select * from expense_participants order by expense_id, member_id",
+      ),
+      shares: await rows("select * from expense_shares order by expense_id, member_id"),
+      members: await rows("select * from trip_members order by id"),
+      amounts: await rows(
+        "select id, from_member_id, to_member_id, amount_minor from settlements order by id",
+      ),
+    });
+    const before = await ledger();
+    const [one] = await settlements();
+    await mark(admin, one.id, 1);
+    expect(await ledger()).toEqual(before);
+    await mark(admin, one.id, 2, false);
+    expect(await ledger()).toEqual(before);
+  });
+
   it("never records more than is still owed", async () => {
     // Riya pays Aman 300, then a new cost means Aman owes Riya 100 of it back.
     await close(admin, await plan());
