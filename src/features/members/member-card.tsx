@@ -39,7 +39,10 @@ export function MemberCard({
         <div className="flex flex-wrap items-center gap-2">
           <p className="mr-auto font-medium">
             {member.display_name}
-            {isMe && <span className="text-muted-foreground"> (you)</span>}
+            {/* The demo's sample name already says "(you)". */}
+            {isMe && !member.display_name.endsWith("(you)") && (
+              <span className="text-muted-foreground"> (you)</span>
+            )}
           </p>
           <Badge variant={isAdmin ? "default" : "outline"}>{isAdmin ? "Admin" : "Member"}</Badge>
           {!active && <Badge variant="secondary">Left</Badge>}
