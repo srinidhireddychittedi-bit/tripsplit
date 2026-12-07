@@ -73,9 +73,8 @@ export function MemberCard({
                   variant="outline"
                 />
               )}
+              {/* Not keyed by version: remounting would drop the result message. */}
               <ActionForm
-                // Remount with fresh defaults after a successful change.
-                key={member.version}
                 action={correctTimes}
                 hidden={hidden}
                 submitLabel="Save corrected times"
