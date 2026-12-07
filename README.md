@@ -11,8 +11,9 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 
 ## Features
 
-- Multi-stop route: add, edit, reorder and remove stops, with times, notes and travel modes
-- Close a trip, mark payments as paid, reopen it
+- Multi-stop route: add, edit, reorder and remove stops, with times, notes and travel modes; a stop
+  inserted between two others keeps their travel mode on both legs
+- Close a trip, mark payments as paid (recorded once, never more than is owed), reopen it
 - Invite by link or join code; Admin and Member roles; late joiners and early leavers
 - Expenses with category, payer and participants; equal or exact split to the paisa; fixed costs
 - Admin override, with a reason, for charging someone outside their membership
