@@ -9,7 +9,8 @@ Status: Task 1 done and live at https://tripsplit-77jn.vercel.app (Supabase `sup
 deploys). Task 2 done: all money, split, balance, settlement and route rules are in `src/domain` — use them,
 do not re-implement. Import from `@/domain`. Task 3 done: trips, invitations, roles,
 leaving and audited time corrections. Expenses, balances, settlement suggestions and
-charts are done. Not built: route editor, trip close, marking settlements paid, realtime.
+charts are done. Route editor, trip close and marking settlements paid are built but **do not push
+them until the owner has reviewed and run migration 0006**. Not built: realtime.
 
 ## Read before changing things
 

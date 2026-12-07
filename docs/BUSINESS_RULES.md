@@ -112,7 +112,7 @@ shares no code with the algorithm. `settle` returns nothing that fails it.
 **Limitations:** transfers ignore who actually owed whom and any payment preference; only net
 balances count. Several equally small plans may exist; ties are broken by member id.
 
-**Closing a trip** (in migration 0006; no screens yet): `close_trip(trip_id, expected_ledger_version,
+**Closing a trip** (migration 0006): `close_trip(trip_id, expected_ledger_version,
 transfers)` re-derives balances in the database and accepts the transfers only if each person sends
 exactly what they owe or receives exactly what they are owed. It stores them as `pending` and freezes
 the trip. It does not check that they are the fewest; the app computes that. `set_settlement_paid`:

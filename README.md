@@ -6,11 +6,14 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 **Live:** https://tripsplit-77jn.vercel.app
 
 > **Status:** working: accounts, a private demo, trips, invitations, Admin/Member roles, leaving and
-> audited time corrections, expenses (equal and exact splits), balances, settlement suggestions and
-> spending charts. Not built yet: route editing, closing a trip, marking payments, live sync.
+> audited time corrections, expenses (equal and exact splits), balances, settlement suggestions,
+> spending charts, route editing, closing a trip and marking payments (the last three need migration
+> `20261207000006`). Not built yet: live sync.
 
 ## Features
 
+- Multi-stop route: add, edit, reorder and remove stops, with times, notes and travel modes
+- Close a trip, mark payments as paid, reopen it
 - Invite by link or join code; Admin and Member roles; late joiners and early leavers
 - Expenses with category, payer and participants; equal or exact split to the paisa; fixed costs
 - Admin override, with a reason, for charging someone outside their membership

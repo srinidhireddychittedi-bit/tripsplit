@@ -2,33 +2,19 @@ import { PageContainer } from "@/components/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { getTrip } from "@/features/trips/queries";
+import { RouteCard } from "@/features/route/route-card";
+import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
-import { requireUser } from "@/server/auth";
 import { Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "Trip" };
 
-const MODES: Record<string, string> = {
-  car_cab: "Car / cab",
-  bus: "Bus",
-  train: "Train",
-  flight: "Flight",
-  bike: "Bike",
-  walk: "Walk",
-};
-
 export default async function TripPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  await requireUser(`/trips/${tripId}`);
-  const trip = await getTrip(tripId);
-  if (!trip) notFound();
+  const { trip, me, canWrite } = await loadTrip(tripId);
 
-  const stops = [...trip.route_stops].sort((a, b) => a.position - b.position);
-  const modeFrom = new Map(trip.route_segments.map((s) => [s.from_stop_id, s.mode]));
   const travelling = trip.trip_members.filter((m) => m.left_at === null);
 
   return (
@@ -36,33 +22,17 @@ export default async function TripPage({ params }: { params: Promise<{ tripId: s
       <div className="grid gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold text-primary">{trip.name}</h1>
+          {me && <Badge variant="outline">{me.role === "admin" ? "Admin" : "Member"}</Badge>}
           {trip.is_demo && <Badge variant="secondary">Demo</Badge>}
           {trip.status === "closed" && <Badge>Closed</Badge>}
         </div>
         <p className="text-sm text-muted-foreground">
-          {formatDate(trip.start_date)} – {formatDate(trip.end_date)} · {trip.currency_code}
+          {formatDate(trip.start_date)} – {formatDate(trip.end_date)} · {trip.currency_code} · times in{" "}
+          {trip.timezone}
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <h2 className="font-semibold text-primary">Route</h2>
-        </CardHeader>
-        <CardContent>
-          <ol className="grid gap-1">
-            {stops.map((stop, index) => (
-              <li key={stop.id}>
-                <p className="font-medium">{stop.name}</p>
-                {index < stops.length - 1 && (
-                  <p className="border-l-2 border-coral py-2 pl-3 text-sm text-muted-foreground">
-                    {MODES[modeFrom.get(stop.id) ?? ""] ?? "Travel mode not chosen"}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+      <RouteCard trip={trip} canEdit={canWrite} />
 
       <Card>
         <CardHeader>

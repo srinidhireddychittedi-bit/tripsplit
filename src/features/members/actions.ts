@@ -1,36 +1,17 @@
 "use server";
 
 import type { ActionState } from "@/components/action-form";
-import { createClient } from "@/lib/supabase/server";
-import { requireUser } from "@/server/auth";
-import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { runTripAction, type Client } from "@/server/trip-action";
+import type { z } from "zod";
 import { memberErrorMessage } from "./errors";
 import { correctionSchema, memberSchema, roleSchema, tripSchema } from "./schema";
 
-type Client = Awaited<ReturnType<typeof createClient>>;
-type Result = { data: unknown; error: { message: string } | null };
-
-/**
- * Validates the form, calls one database function and refreshes the trip. The
- * database decides who is allowed; this only reports its answer.
- */
-async function run<T extends { tripId: string }>(
+const run = <T extends { tripId: string }>(
   schema: z.ZodType<T>,
   form: FormData,
-  call: (supabase: Client, input: T) => PromiseLike<Result>,
+  call: (supabase: Client, input: T) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
   success: (data: unknown) => string,
-): Promise<ActionState> {
-  await requireUser();
-  const input = schema.safeParse(Object.fromEntries(form));
-  if (!input.success) return { error: input.error.issues[0].message };
-
-  const { data, error } = await call(await createClient(), input.data);
-  // Refresh even after a failure, so a conflict shows the latest data.
-  revalidatePath(`/trips/${input.data.tripId}`, "layout");
-  revalidatePath("/dashboard");
-  return error ? { error: memberErrorMessage(error.message) } : { message: success(data) };
-}
+) => runTripAction({ schema, form, call, success, errorMessage: memberErrorMessage });
 
 export async function setRole(_: ActionState, form: FormData) {
   return run(
