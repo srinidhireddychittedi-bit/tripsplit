@@ -40,8 +40,7 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             ].filter(Boolean);
 
             return (
-              // Keyed by route version so open forms never hold outdated values.
-              <li key={`${stop.id}-${trip.route_version}`}>
+              <li key={stop.id}>
                 <p className="font-medium">{stop.name}</p>
                 {details.length > 0 && (
                   <p className="text-sm text-muted-foreground">{details.join(" · ")}</p>
@@ -57,7 +56,9 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                         submitLabel="Save stop"
                         pendingLabel="Saving…"
                       >
+                        {/* Only the fields are keyed: keying the form would drop its message. */}
                         <StopFields
+                          key={trip.route_version}
                           id={stop.id}
                           values={{
                             name: stop.name,
@@ -119,30 +120,32 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                             submitLabel="Save travel"
                             pendingLabel="Saving…"
                           >
-                            <div className="grid gap-1">
-                              <Label htmlFor={`mode-${leg.id}`}>Travel by</Label>
-                              <select
-                                id={`mode-${leg.id}`}
-                                name="mode"
-                                defaultValue={leg.mode ?? ""}
-                                className={SELECT}
-                              >
-                                <option value="">Not chosen</option>
-                                {Object.entries(MODES).map(([value, label]) => (
-                                  <option key={value} value={value}>
-                                    {label}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="grid gap-1">
-                              <Label htmlFor={`leg-notes-${leg.id}`}>Notes (optional)</Label>
-                              <Input
-                                id={`leg-notes-${leg.id}`}
-                                name="notes"
-                                maxLength={2000}
-                                defaultValue={leg.notes ?? ""}
-                              />
+                            <div key={trip.route_version} className="grid gap-3">
+                              <div className="grid gap-1">
+                                <Label htmlFor={`mode-${leg.id}`}>Travel by</Label>
+                                <select
+                                  id={`mode-${leg.id}`}
+                                  name="mode"
+                                  defaultValue={leg.mode ?? ""}
+                                  className={SELECT}
+                                >
+                                  <option value="">Not chosen</option>
+                                  {Object.entries(MODES).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                      {label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="grid gap-1">
+                                <Label htmlFor={`leg-notes-${leg.id}`}>Notes (optional)</Label>
+                                <Input
+                                  id={`leg-notes-${leg.id}`}
+                                  name="notes"
+                                  maxLength={2000}
+                                  defaultValue={leg.notes ?? ""}
+                                />
+                              </div>
                             </div>
                           </ActionForm>
                         </div>
@@ -160,31 +163,32 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             <summary className="cursor-pointer font-medium text-primary">Add a stop</summary>
             <div className="pt-3">
               <ActionForm
-                key={trip.route_version}
                 action={addStop}
                 hidden={base}
                 submitLabel="Add stop"
                 pendingLabel="Adding…"
               >
-                <div className="grid gap-1">
-                  <Label htmlFor="position">Where in the route?</Label>
-                  <select
-                    id="position"
-                    name="position"
-                    // Before the destination is the usual place.
-                    defaultValue={stops.length - 1}
-                    className={SELECT}
-                  >
-                    <option value={0}>Before {stops[0]?.name} (new start)</option>
-                    {stops.map((stop, index) => (
-                      <option key={stop.id} value={index + 1}>
-                        After {stop.name}
-                        {index === stops.length - 1 ? " (new destination)" : ""}
-                      </option>
-                    ))}
-                  </select>
+                <div key={trip.route_version} className="grid gap-3">
+                  <div className="grid gap-1">
+                    <Label htmlFor="position">Where in the route?</Label>
+                    <select
+                      id="position"
+                      name="position"
+                      // Before the destination is the usual place.
+                      defaultValue={stops.length - 1}
+                      className={SELECT}
+                    >
+                      <option value={0}>Before {stops[0]?.name} (new start)</option>
+                      {stops.map((stop, index) => (
+                        <option key={stop.id} value={index + 1}>
+                          After {stop.name}
+                          {index === stops.length - 1 ? " (new destination)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <StopFields id="new" />
                 </div>
-                <StopFields id="new" />
               </ActionForm>
             </div>
           </details>

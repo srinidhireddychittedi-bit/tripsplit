@@ -7,8 +7,7 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 
 > **Status:** working: accounts, a private demo, trips, invitations, Admin/Member roles, leaving and
 > audited time corrections, expenses (equal and exact splits), balances, settlement suggestions,
-> spending charts, route editing, closing a trip and marking payments (the last three need migration
-> `20261207000006`). Not built yet: live sync.
+> spending charts, route editing, closing a trip and marking payments. Not built yet: live sync.
 
 ## Features
 
