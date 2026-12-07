@@ -1,6 +1,6 @@
 # Testing strategy
 
-Current state: `npm test` runs database tests (`tests/db`) that apply the real migrations to an
+Current state: `npm test` runs domain tests (`src/domain/*.test.ts`) and database tests (`tests/db`) that apply the real migrations to an
 embedded Postgres (PGlite) with Supabase-like roles and default grants. This does **not** exercise
 Supabase Auth or the Data API; run the smoke test in DEPLOYMENT.md against a real project.
 Playwright is not installed.
@@ -25,7 +25,7 @@ npm test
 
 ## Levels
 
-**Domain unit tests (Vitest), written first.** Money parsing and formatting, eligibility boundaries
+**Domain unit tests (Vitest, written).** Money parsing and formatting, eligibility boundaries
 (exact join and exit instants), equal and exact splits, balances, settlement, route reconciliation.
 
 **Invariant tests over many seeded random inputs:**

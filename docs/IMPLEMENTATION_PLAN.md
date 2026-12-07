@@ -7,7 +7,7 @@ extras last. Deploy early (Task 1), then deploy after every task's checks pass.
 |---|---|---|---|
 | 0 | Foundation and docs | Checks pass, committed | done |
 | 1 | Schema, RLS, auth, demo, join flow, app shell, early deploy | Public URL passes the smoke test | done, live |
-| 2 | Pure domain logic: money, eligibility, split, balances, settlement, route reconcile | Unit and property tests pass | 2 h |
+| 2 | Pure domain logic: money, eligibility, split, balances, settlement, route reconcile | Unit and property tests pass | done |
 | 3 | Create trip, invitations UI, members and roles | Two accounts share a trip | 2 h |
 | 4 | Itinerary: stops, reorder (`@dnd-kit` plus up/down buttons), travel modes | Insert-in-middle scenario works | 3 h |
 | 5 | Expenses: quick add, equal and exact, fixed costs, overrides, conflict handling | Sample scenario steps 3–7 pass | 4 h |

@@ -26,8 +26,8 @@ Browser (React) ──► Next.js on Vercel ──► Supabase
 
 ## Folder structure
 
-Built so far: auth, join and the trip list. `src/domain` and the other feature folders are created
-when their first file is written.
+Built so far: auth, join, the trip list and `src/domain`. Other feature folders are created when
+their first file is written.
 
 ```
 src/
