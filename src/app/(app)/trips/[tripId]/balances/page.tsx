@@ -132,6 +132,13 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
                       plan.isMinimal ? ", the fewest possible" : ""
                     }. These are suggestions until the trip is closed.`}
               </p>
+              {plan.transactionCount > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {isAdmin
+                    ? "To mark payments as paid, close the trip below."
+                    : "Payments can be marked as paid after an admin closes the trip."}
+                </p>
+              )}
             </CardHeader>
             {(plan.transactionCount > 0 || isAdmin) && (
               <CardContent className="grid gap-4">

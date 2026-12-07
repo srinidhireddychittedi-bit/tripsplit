@@ -108,4 +108,13 @@ describe("open trip", () => {
     as("b");
     expect(await render()).not.toContain("Close trip");
   });
+
+  it("says that payments are marked after closing", async () => {
+    state.status = "active";
+    state.paid = true;
+    as("a", "admin");
+    expect(await render()).toContain("To mark payments as paid, close the trip below.");
+    as("b");
+    expect(await render()).toContain("after an admin closes the trip");
+  });
 });

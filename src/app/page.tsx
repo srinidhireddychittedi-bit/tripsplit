@@ -47,9 +47,6 @@ export default function Home() {
             </div>
           ))}
         </section>
-        <p className="text-sm text-muted-foreground">
-          Early preview: trip creation, expense entry and settlement are being built now.
-        </p>
       </PageContainer>
     </>
   );

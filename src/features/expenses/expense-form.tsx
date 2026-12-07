@@ -4,7 +4,8 @@ import { ActionForm } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { evaluateEligibility, formatMoney, parseAmount, splitEqual } from "@/domain";
-import { fromLocalInput } from "@/lib/datetime";
+import { formatDate, fromLocalInput, toLocalInput } from "@/lib/datetime";
+import Link from "next/link";
 import { useState } from "react";
 import { saveExpense } from "./actions";
 import { toMember, type TripPerson } from "./allocation";
@@ -28,6 +29,15 @@ export type ExpenseDraft = {
   participants: string[] | null;
   exact: Record<string, string>;
 };
+
+/** Says when the person joined or left, so it is clear why they are unticked. */
+function outsideNote(person: TripPerson, joinedLater: boolean, timeZone: string) {
+  const local = toLocalInput(joinedLater ? person.joined_at : person.left_at!, timeZone);
+  const when = `${formatDate(local.slice(0, 10))}, ${local.slice(11)}`;
+  return joinedLater
+    ? `Joined the trip after this (${when}).`
+    : `Left the trip before this (${when}).`;
+}
 
 export function ExpenseForm({
   tripId,
@@ -74,7 +84,9 @@ export function ExpenseForm({
       person,
       eligible,
       allowed,
-      note: eligible ? null : eligibility!.explanation,
+      note: eligible
+        ? null
+        : outsideNote(person, eligibility!.status === "joined_later", timeZone),
       checked: allowed && (picked[person.id] ?? eligible),
     };
   });
@@ -174,6 +186,17 @@ export function ExpenseForm({
 
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Who shares it?</legend>
+        {rows.some((row) => !row.eligible) && (
+          <p className="text-sm text-muted-foreground">
+            {isAdmin
+              ? "Some people were not on the trip then. Tick anyone who should still pay and say why, or "
+              : "Some people were not on the trip then. Only an admin can include them, or "}
+            <Link href={`/trips/${tripId}/members`} className="text-primary underline">
+              correct their join or leave time
+            </Link>
+            .
+          </p>
+        )}
         {rows.map(({ person, allowed, note, checked }) => (
           <div key={person.id} className="flex items-center gap-3 rounded-md border p-2">
             <label className="mr-auto flex items-center gap-2 text-sm">
