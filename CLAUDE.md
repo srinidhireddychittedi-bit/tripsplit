@@ -20,6 +20,8 @@ is applied), and 0007 (inherited travel mode, payment guards) is applied too. No
 - `docs/IMPLEMENTATION_PLAN.md` — task order
 - `docs/TESTING_STRATEGY.md`
 - `docs/DEPLOYMENT.md` — setup, deploy and smoke test
+- `docs/DESIGN_DIRECTION.md` — the agreed visual redesign (not built yet); read before UI work, and
+  do not start it unless the owner asks
 
 ## Stack
 
