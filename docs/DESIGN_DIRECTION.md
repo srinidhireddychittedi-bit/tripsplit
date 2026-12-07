@@ -1,8 +1,8 @@
 # TripSplit design direction
 
-**Status:** agreed direction, **not implemented**. The app still uses the navy and coral look
-described in [ARCHITECTURE.md](ARCHITECTURE.md#pages-and-design). This document replaces that look
-once the redesign is built.
+**Status:** first version built on 8 December 2026: pastels, background art, monkey mascot, place
+lookup and the animated globe. [ARCHITECTURE.md](ARCHITECTURE.md#pages-and-design) says where each
+part lives.
 
 ## The idea: a dreamy, Pinterest-inspired travel experience
 
@@ -64,24 +64,17 @@ assets with a licence that allows this use), not an existing character.
 - Database functions, access rules and who may do what.
 - Loading, empty, error and confirmation states: they are restyled, not removed.
 
-## To settle before building
+## How the open questions were settled
 
-These are open questions, not decisions.
-
-| Question | Why it matters |
+| Question | Answer |
 |---|---|
-| Which geocoding and map provider? | Terms of use, rate limits, attribution, cost and whether a key is needed. Any secret key stays on the server. |
-| What is sent to the provider? | Typed place names leave the app. Send the place name only, and say so in the README. |
-| Where are coordinates kept? | `route_stops` already has `latitude` and `longitude`, but no function writes them. Saving them needs a new, reviewed migration. |
-| What if a name matches several places? | The user picks; the app does not guess. An unmatched stop is listed but not drawn. |
-| How is the globe drawn? | Load it only where used, with a static fallback for reduced motion, slow devices and failures. |
-| Do the pastels pass contrast checks? | Text and money figures use dark ink; pastels are for surfaces and accents. Recheck chart colours. |
+| Provider | OpenStreetMap Nominatim, no key; its usage policy limits traffic, so a larger audience needs another provider. |
+| What is sent | The place name only, from the server. |
+| Coordinates | Not saved. No migration. |
+| Several matches | The best is shown with its region; the new-trip form offers the others, and a stop can be renamed with a region. Unknown names are listed, not drawn. |
+| Globe | Canvas with d3-geo, land only. Reduced motion draws the finished route once. |
 
-## Suggested order
+## Not built
 
-Each step can ship on its own:
-
-1. Colours, type, spacing and cards.
-2. Background illustrations and the mascot in empty and loading states.
-3. Place lookup and a static map preview.
-4. The animated globe.
+- Suggestions of sights along the way: this needs a trustworthy source of places.
+- Saving a chosen map position per stop (needs a reviewed migration).

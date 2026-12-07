@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/page-container";
+import { Monkey } from "@/components/travel/monkey";
 import { Button } from "@/components/ui/button";
 import { listMyTrips } from "@/features/trips/queries";
 import { TripCard } from "@/features/trips/trip-card";
@@ -23,7 +24,8 @@ export default async function DashboardPage() {
         )}
       </div>
       {trips.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-lg border border-dashed bg-card p-10 text-center">
+        <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed bg-card/85 p-10 text-center">
+          <Monkey hop />
           <p className="font-medium">No trips yet</p>
           <p className="text-sm text-muted-foreground">
             Create a trip and invite your friends, or join theirs with a code.

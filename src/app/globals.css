@@ -4,34 +4,39 @@
 
 @layer base {
   :root {
-    --background: 40 33% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 53% 16%;
-    --primary-foreground: 40 33% 98%;
-    --secondary: 220 20% 94%;
-    --secondary-foreground: 221 53% 16%;
-    --muted: 220 20% 94%;
-    --muted-foreground: 220 12% 40%;
-    --accent: 220 20% 94%;
-    --accent-foreground: 221 53% 16%;
-    --coral: 17 100% 64%;
-    /* Navy on coral: white text would not meet contrast guidelines. */
-    --coral-foreground: 221 53% 12%;
-    --destructive: 0 72% 45%;
+    --background: 38 60% 96%;
+    --foreground: 230 24% 19%;
+    --card: 40 70% 99%;
+    --card-foreground: 230 24% 19%;
+    --popover: 40 70% 99%;
+    --popover-foreground: 230 24% 19%;
+    /* Deep sage: readable as text and behind white. */
+    --primary: 164 30% 23%;
+    --primary-foreground: 40 70% 98%;
+    --secondary: 96 24% 91%;
+    --secondary-foreground: 164 30% 20%;
+    --muted: 36 35% 92%;
+    --muted-foreground: 230 11% 39%;
+    --accent: 205 55% 92%;
+    --accent-foreground: 164 30% 20%;
+    /* Terracotta peach for accents; dark ink on top of it. */
+    --coral: 13 58% 55%;
+    --coral-foreground: 230 40% 9%;
+    --sage: 110 25% 82%;
+    --sky: 204 60% 86%;
+    --peach: 20 80% 87%;
+    --lavender: 264 50% 89%;
+    --destructive: 0 66% 43%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 16% 88%;
-    --input: 220 16% 82%;
-    --ring: 221 53% 30%;
-    --radius: 0.75rem;
-    --chart-1: 17 100% 64%;
-    --chart-2: 221 53% 30%;
-    --chart-3: 173 58% 39%;
-    --chart-4: 43 74% 55%;
-    --chart-5: 280 45% 55%;
+    --border: 32 30% 86%;
+    --input: 30 22% 78%;
+    --ring: 164 30% 35%;
+    --radius: 1rem;
+    --chart-1: 13 58% 55%;
+    --chart-2: 164 30% 33%;
+    --chart-3: 206 45% 48%;
+    --chart-4: 39 65% 48%;
+    --chart-5: 264 32% 56%;
   }
 }
 
@@ -39,7 +44,68 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
+    @apply bg-background;
   }
+  body {
+    @apply text-foreground;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display), Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Scenery sits behind everything and never catches clicks. */
+.travel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 8% -8%, hsl(var(--peach) / 0.75), transparent 62%),
+    radial-gradient(54rem 34rem at 104% 6%, hsl(var(--sky) / 0.8), transparent 62%),
+    radial-gradient(50rem 34rem at 96% 100%, hsl(var(--lavender) / 0.7), transparent 60%),
+    radial-gradient(48rem 32rem at -6% 92%, hsl(var(--sage) / 0.6), transparent 60%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .drift-slow {
+    animation: drift 26s ease-in-out infinite alternate-reverse;
+  }
+  .bob {
+    animation: bob 7s ease-in-out infinite alternate;
+  }
+  .monkey-hop {
+    animation: hop 3.2s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  .monkey-tail {
+    animation: wag 2.4s ease-in-out infinite alternate;
+    transform-origin: 80px 100px;
+  }
+}
+
+@keyframes drift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(26px); }
+}
+@keyframes bob {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(14px); }
+}
+@keyframes hop {
+  0%, 55%, 100% { transform: translateY(0) scale(1); }
+  62% { transform: translateY(0) scale(1.05, 0.94); }
+  74% { transform: translateY(-16px) scale(0.97, 1.03); }
+  86% { transform: translateY(0) scale(1.04, 0.95); }
+}
+@keyframes wag {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(8deg); }
 }

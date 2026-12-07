@@ -1,7 +1,9 @@
 import { PageContainer } from "@/components/page-container";
+import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { RoutePreview } from "@/features/map/route-preview";
 import { RouteCard } from "@/features/route/route-card";
 import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
@@ -11,8 +13,15 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "Trip" };
 
-export default async function TripPage({ params }: { params: Promise<{ tripId: string }> }) {
+export default async function TripPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tripId: string }>;
+  searchParams: Promise<{ welcome?: string }>;
+}) {
   const { tripId } = await params;
+  const { welcome } = await searchParams;
   const { trip, me, canWrite } = await loadTrip(tripId);
 
   const travelling = trip.trip_members.filter((m) => m.left_at === null);
@@ -32,7 +41,22 @@ export default async function TripPage({ params }: { params: Promise<{ tripId: s
         </p>
       </div>
 
-      <RouteCard trip={trip} canEdit={canWrite} />
+      {welcome && (
+        <div role="status" className="flex items-center gap-4 rounded-3xl bg-peach/60 px-5 py-3">
+          <Monkey hop className="h-20" />
+          <p className="text-sm">
+            <span className="block text-base font-semibold text-primary">Your trip is ready!</span>
+            Invite your friends from Members, then add your stops below.
+          </p>
+        </div>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start">
+        <RoutePreview
+          names={[...trip.route_stops].sort((a, b) => a.position - b.position).map((s) => s.name)}
+        />
+        <RouteCard trip={trip} canEdit={canWrite} />
+      </div>
 
       <Card>
         <CardHeader>

@@ -42,6 +42,10 @@ export default {
           DEFAULT: "hsl(var(--coral) / <alpha-value>)",
           foreground: "hsl(var(--coral-foreground))",
         },
+        sage: "hsl(var(--sage) / <alpha-value>)",
+        sky: "hsl(var(--sky) / <alpha-value>)",
+        peach: "hsl(var(--peach) / <alpha-value>)",
+        lavender: "hsl(var(--lavender) / <alpha-value>)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -52,6 +56,9 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+      },
+      boxShadow: {
+        soft: "0 14px 40px -22px hsl(30 35% 35% / 0.35), 0 2px 8px -4px hsl(30 35% 35% / 0.12)",
       },
       borderRadius: {
         lg: "var(--radius)",

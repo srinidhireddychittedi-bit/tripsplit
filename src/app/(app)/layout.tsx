@@ -15,7 +15,7 @@ export default async function AppLayout({
 
   return (
     <div className="min-h-svh pb-20 sm:pb-0">
-      <header className="border-b bg-card">
+      <header className="border-b border-white/70 bg-card/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo href="/dashboard" />
           <div className="flex items-center gap-2">

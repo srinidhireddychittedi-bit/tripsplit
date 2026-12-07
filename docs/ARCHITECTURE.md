@@ -114,14 +114,11 @@ Mobile first: bottom tab bar inside a trip on phones, side navigation on wider s
 Expense entry is a single sheet with the amount focused, payer defaulting to me and
 participants preselected by eligibility. Every list has loading, empty and error states.
 
-| Token | Direction |
-|---|---|
-| Primary | Deep navy (about `#14213D`) |
-| Accent | Warm coral/orange (about `#FF7A45`), used for primary actions |
-| Surfaces | Warm off-white and neutral grays |
-| Type | Geist (already configured) |
-
-Tokens go into `src/app/globals.css` as CSS variables. Check contrast before using coral for text.
+Travel-journal look, described in [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): cream surfaces, deep
+sage text, terracotta accent, pastel tints, Fraunces headings and Geist text. Tokens are CSS
+variables in `src/app/globals.css`. Scenery and mascot are in `src/components/travel`, all motion
+respects reduced-motion. The globe and place lookup are in `src/features/map`: names are looked up
+on the server (Nominatim, throttled and cached) and drawn on a canvas; nothing is stored.
 
 ## Open decisions
 

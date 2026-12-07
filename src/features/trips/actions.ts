@@ -32,5 +32,5 @@ export async function createTrip(_: ActionState, form: FormData): Promise<Action
     };
   }
   revalidatePath("/dashboard");
-  redirect(`/trips/${data}`);
+  redirect(`/trips/${data}?welcome=1`);
 }

@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/page-container";
+import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,9 +29,10 @@ export default async function ExpensesPage({ params }: { params: Promise<{ tripI
         )}
       </div>
       {expenses.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
-          No expenses yet.
-        </p>
+        <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed bg-card/85 p-10 text-center">
+          <Monkey hop />
+          <p className="text-sm text-muted-foreground">No expenses yet.</p>
+        </div>
       ) : (
         <ul className="grid gap-3">
           {expenses.map((expense) => (

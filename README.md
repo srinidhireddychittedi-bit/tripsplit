@@ -19,6 +19,9 @@ Built for the GDG IIT Patna × Hack2Skill hackathon.
 - Admin override, with a reason, for charging someone outside their membership
 - Balances and the fewest payments needed to settle
 - Totals, paid and consumed per person, spending by category and by day
+- A travel-journal look: soft pastels, original background art and a small monkey mascot
+- An animated globe that turns to your places and draws the route one stop at a time, on the home
+  page, while creating a trip and on the trip page
 
 ## Beyond the brief
 
@@ -45,7 +48,16 @@ Route, expenses, balances and summary:
 
 ## Tech stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Realtime).
+Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth), d3-geo with
+Natural Earth land shapes (via `world-atlas`) for the globe.
+
+## Maps and privacy
+
+Stop names are looked up with [Nominatim](https://nominatim.org/), using
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Only the place name is sent,
+from the server, cached and at most once a second per server instance. No key is needed. The globe
+shows land only, no borders. Coordinates are not saved, and if a name is not found or the service
+is down, the trip works as before.
 
 **Declared boilerplate:** this project started from the official Next.js
 [`with-supabase` example](https://github.com/vercel/next.js/tree/canary/examples/with-supabase).
@@ -92,6 +104,8 @@ trip, so no demo password exists.
 - No CAPTCHA or automatic cleanup for demo accounts.
 - Payments are only recorded; the app does not move money.
 - Changes by others appear on reload.
+- The map takes the best match for a name. If it picks the wrong place, add the state or country to
+  the stop's name. It does not suggest sights along the way.
 - Each person has one membership window per trip; an admin puts a returning person back.
 
 ## Late joiners, early leavers and settlement
