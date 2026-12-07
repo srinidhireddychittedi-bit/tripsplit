@@ -11,10 +11,10 @@ import Link from "next/link";
 
 // The demo trip's route, with coordinates from OpenStreetMap.
 const SAMPLE_ROUTE = [
-  { name: "Delhi", lat: 28.6328, lon: 77.2198 },
-  { name: "Jaipur", lat: 26.9155, lon: 75.819 },
-  { name: "Ajmer", lat: 26.4691, lon: 74.639 },
-  { name: "Pushkar", lat: 26.4876, lon: 74.5578 },
+  { name: "Delhi", lat: 28.6328, lon: 77.2198, mode: "train" },
+  { name: "Jaipur", lat: 26.9155, lon: 75.819, mode: "bus" },
+  { name: "Ajmer", lat: 26.4691, lon: 74.639, mode: "car_cab" },
+  { name: "Pushkar", lat: 26.4876, lon: 74.5578, mode: "bus" },
   { name: "Udaipur", lat: 24.5787, lon: 73.6863 },
 ];
 

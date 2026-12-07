@@ -73,6 +73,7 @@ assets with a licence that allows this use), not an existing character.
 | Coordinates | Not saved. No migration. |
 | Several matches | The best is shown with its region; the new-trip form offers the others, and a stop can be renamed with a region. Unknown names are listed, not drawn. |
 | Globe | Canvas with d3-geo, land only. Reduced motion draws the finished route once. |
+| Close-up | An illustrated map: coastlines and places are real; trees, hills, flowers, waves and boats are decoration and say nothing about the area. |
 
 ## Not built
 

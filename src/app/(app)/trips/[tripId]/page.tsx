@@ -53,7 +53,12 @@ export default async function TripPage({
 
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start">
         <RoutePreview
-          names={[...trip.route_stops].sort((a, b) => a.position - b.position).map((s) => s.name)}
+          route={[...trip.route_stops]
+            .sort((a, b) => a.position - b.position)
+            .map((stop) => ({
+              name: stop.name,
+              mode: trip.route_segments.find((s) => s.from_stop_id === stop.id)?.mode ?? null,
+            }))}
         />
         <RouteCard trip={trip} canEdit={canWrite} />
       </div>

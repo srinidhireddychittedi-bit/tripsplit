@@ -56,7 +56,8 @@ Natural Earth land shapes (via `world-atlas`) for the globe.
 Stop names are looked up with [Nominatim](https://nominatim.org/), using
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Only the place name is sent,
 from the server, cached and at most once a second per server instance. No key is needed. The globe
-shows land only, no borders. Coordinates are not saved, and if a name is not found or the service
+shows land only, no borders. On the close-up map the trees, hills and boats
+are decoration, not real features. Coordinates are not saved, and if a name is not found or the service
 is down, the trip works as before.
 
 **Declared boilerplate:** this project started from the official Next.js

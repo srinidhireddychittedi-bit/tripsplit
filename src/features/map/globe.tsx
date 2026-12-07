@@ -1,18 +1,33 @@
 "use client";
 
-import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
+import {
+  geoContains,
+  geoDistance,
+  geoGraticule,
+  geoInterpolate,
+  geoOrthographic,
+  geoPath,
+} from "d3-geo";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import { routeCenter, routeZoom, type LonLat } from "./geometry";
+import { routeCenter, routeZoom, seeded, type LonLat } from "./geometry";
+import { drawCompass, drawScenery, drawVehicle, type SceneryKind } from "./scenery";
 
-export type GlobeStop = { name: string; lat: number; lon: number };
+export type GlobeStop = {
+  name: string;
+  lat: number;
+  lon: number;
+  /** How the group leaves this stop, when chosen. */
+  mode?: string | null;
+};
 
 const SPIN_MS = 1700;
 const ZOOM_MS = 1300;
 const LEG_MS = 700;
-const GLOW_MS = 7000;
+const TOUR_MS = 20000;
+const RIDE_MS = 2600;
 
 const ease = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
@@ -23,6 +38,16 @@ type Box = [x: number, y: number, width: number, height: number];
 
 const overlaps = ([ax, ay, aw, ah]: Box, [bx, by, bw, bh]: Box) =>
   ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
+
+/** Where a pin's head may sit relative to its place, in order of preference. */
+const PIN_LEANS = [
+  [0, -20],
+  [-19, -11],
+  [19, -11],
+  [-19, 12],
+  [19, 12],
+  [0, 21],
+];
 
 type Land = GeoJSON.FeatureCollection | GeoJSON.Feature;
 
@@ -35,14 +60,14 @@ async function loadLand(detailed: boolean): Promise<Land> {
 }
 
 /**
- * A small globe that turns to the trip, closes in and draws the route one stop
- * at a time. Shows land only, never borders. With reduced motion it is drawn
- * once, already finished.
+ * A small globe that turns to the trip, closes in to an illustrated map and
+ * draws the route one stop at a time. Shows land only, never borders. With
+ * reduced motion it is drawn once, already finished.
  */
 export function Globe({ stops }: { stops: GlobeStop[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [run, setRun] = useState(0);
-  const key = stops.map((s) => `${s.name}:${s.lat},${s.lon}`).join("|");
+  const key = stops.map((s) => `${s.name}:${s.lat},${s.lon}:${s.mode ?? ""}`).join("|");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -56,10 +81,13 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     const legsStart = SPIN_MS + ZOOM_MS;
     const end = legsStart + Math.max(0, points.length - 1) * LEG_MS + 400;
 
+    // A short trip settles into a storybook map; a world tour stays a globe.
+    const illustrated = zoom > 1.5;
+    let scenery: { kind: SceneryKind; at: LonLat; size: number }[] = [];
+
     const projection = geoOrthographic().clipAngle(90).precision(0.4);
     const path = geoPath(projection, ctx);
     const graticule = geoGraticule().step([15, 15])();
-    const fineGraticule = geoGraticule().step([2, 2])();
     let land: Land | null = null;
     let size = 0;
     let frame = 0;
@@ -102,6 +130,45 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       ctx.stroke();
     };
 
+    const compass = (): [number, number] => [size - 32, 40];
+
+    const plant = () => {
+      scenery = [];
+      if (!illustrated || !land || !size) return;
+      projection
+        .translate([size / 2, size / 2])
+        .scale(size * 0.42 * zoom)
+        .rotate([-center[0], -center[1]]);
+      const busy = points.flatMap((point, i) => {
+        const pin = screen(point, center);
+        return [...(pin ? [pin] : []), ...(i ? legPoints(points[i - 1], point, center) : [])];
+      });
+      busy.push(compass(), [size - 45, size - 18]);
+
+      const random = seeded(key);
+      const cell = 46;
+      for (let row = 0; row * cell < size; row++) {
+        for (let column = 0; column * cell < size; column++) {
+          const x = column * cell + 8 + random() * (cell - 16);
+          const y = row * cell + 8 + random() * (cell - 16);
+          const pick = random();
+          const at = projection.invert?.([x, y]) as LonLat | undefined;
+          if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30)) continue;
+          const kinds: SceneryKind[] = geoContains(land, at)
+            ? ["meadow", "tree", "pine", "hill", "tree", "flower", "meadow", "pine"]
+            : ["wave", "wave", "wave", "boat", "wave"];
+          if (pick > 0.85) continue;
+          scenery.push({
+            kind: kinds[Math.floor((pick / 0.85) * kinds.length)],
+            at,
+            size: 1 + random() * 0.4,
+          });
+        }
+      }
+      // Ground patches lie under everything else.
+      scenery.sort((a, b) => Number(b.kind === "meadow") - Number(a.kind === "meadow"));
+    };
+
     const draw = (t: number) => {
       const spin = ease(t / SPIN_MS);
       const close = ease((t - SPIN_MS) / ZOOM_MS);
@@ -119,9 +186,21 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
 
       ctx.clearRect(0, 0, size, size);
       ctx.save();
-      // Keep a round window even when zoomed past the globe's edge.
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, Math.min(scale, size * 0.48), 0, 2 * Math.PI);
+      // A round window that opens into a rounded map as the view closes in.
+      const open = illustrated ? close : 0;
+      const round = Math.min(scale, size * 0.48);
+      const half = round + (size / 2 - 2 - round) * open;
+      const frameShape = () => {
+        ctx.beginPath();
+        ctx.roundRect(
+          size / 2 - half,
+          size / 2 - half,
+          2 * half,
+          2 * half,
+          half * (1 - open) + 28 * open,
+        );
+      };
+      frameShape();
       ctx.clip();
 
       const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
@@ -133,17 +212,27 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       if (land) {
         ctx.beginPath();
         path(land);
-        ctx.fillStyle = "#d3e3c1";
+        // A pale shore around every coast.
+        ctx.strokeStyle = "rgba(255,250,235,0.9)";
+        ctx.lineWidth = 7 * open;
+        if (open > 0) ctx.stroke();
+        ctx.fillStyle = open > 0.5 ? "#dde8c6" : "#d3e3c1";
         ctx.fill();
         ctx.strokeStyle = "#a7c493";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
       ctx.beginPath();
-      path(zoom > 5 && close > 0.6 ? fineGraticule : graticule);
-      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      path(graticule);
+      ctx.strokeStyle = `rgba(255,255,255,${0.65 * (1 - open)})`;
       ctx.lineWidth = 0.8;
       ctx.stroke();
+
+      scenery.forEach(({ kind, at, size: scaleBy }, i) => {
+        const p = screen(at, view);
+        const grow = ease((t - SPIN_MS - ZOOM_MS * 0.6 - i * 14) / 450);
+        if (p) drawScenery(ctx, kind, p[0], p[1], grow * scaleBy);
+      });
 
       // The route, glowing, one leg after another.
       ctx.lineCap = "round";
@@ -165,27 +254,24 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.setLineDash([]);
       }
 
-      // A spark travelling along the finished route.
-      if (!still && t > end && t < end + GLOW_MS && points.length > 1) {
-        const at = (((t - end) % 3500) / 3500) * (points.length - 1);
-        const leg = legPoints(points[Math.floor(at)], points[Math.floor(at) + 1], view);
-        const p = leg[Math.floor((at % 1) * (leg.length - 1))];
-        if (p) {
-          ctx.shadowColor = "#ffb48f";
-          ctx.shadowBlur = 18;
-          ctx.fillStyle = "#fff6ec";
-          ctx.beginPath();
-          ctx.arc(p[0], p[1], 4.5, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
+      // The group on its way, in whatever each leg travels by.
+      if (!still && t > end && points.length > 1) {
+        const ride = Math.min((t - end) / RIDE_MS, TOUR_MS / RIDE_MS) % (points.length - 1);
+        const leg = Math.floor(ride);
+        const way = legPoints(points[leg], points[leg + 1], view);
+        const p = way[Math.round(ease(ride - leg) * (way.length - 1))];
+        if (p) drawVehicle(ctx, stops[leg].mode, p[0], p[1]);
       }
 
       // Pins first, then names that cover neither a pin nor each other.
       // Ends light up first; stops arrive with their leg.
       const taken: Box[] = [];
+      if (open === 1) {
+        const [cx, cy] = compass();
+        taken.push([cx - 18, cy - 30, 36, 48]);
+      }
       const shown: { i: number; x: number; y: number; pop: number }[] = [];
-      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.font = "700 11px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       points.forEach((point, i) => {
@@ -194,19 +280,33 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         const pop = ease((t - appear) / 350);
         const p = screen(point, view);
         if (!p || pop === 0) return;
-        const [x, y] = p;
+        const [tipX, tipY] = p;
+        // Stops close together lean apart, each still pointing at its place.
+        const [x, y] =
+          PIN_LEANS.map(([dx, dy]): [number, number] => [tipX + dx, tipY + dy]).find(
+            ([hx, hy]) => !shown.some((o) => Math.hypot(o.x - hx, o.y - hy) < 20),
+          ) ?? [tipX, tipY - 20];
+        const angle = Math.atan2(tipY - y, tipX - x);
+        const r = 10 * pop;
         ctx.shadowColor = "rgba(255,140,95,0.9)";
-        ctx.shadowBlur = isEnd ? 18 : 10;
-        ctx.fillStyle = "#c9603f";
+        ctx.shadowBlur = isEnd ? 16 : 8;
+        ctx.fillStyle = isEnd ? "#c9603f" : "#d97b5c";
         ctx.beginPath();
-        ctx.arc(x, y, 9 * pop, 0, 2 * Math.PI);
+        ctx.arc(x, y, r, angle + 0.75, angle - 0.75 + 2 * Math.PI);
+        ctx.lineTo(x + (tipX - x) * pop, y + (tipY - y) * pop);
+        ctx.closePath();
         ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#fffbf4";
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.7, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = "#a8472a";
         ctx.fillText(String(i + 1), x, y + 0.5);
-        taken.push([x - 9, y - 9, 18, 18]);
+        taken.push([x - 10, y - 10, 20, 20]);
         shown.push({ i, x, y, pop });
       });
+      ctx.font = "600 11px system-ui, sans-serif";
 
       // The two ends get their names first.
       shown.sort((a, b) => Number(isInner(a.i)) - Number(isInner(b.i)));
@@ -217,11 +317,15 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         const width = ctx.measureText(label).width + 16;
         const spots: Box[] = [
           [x - width / 2, y - 32, width, 20],
-          [x - width / 2, y + 12, width, 20],
           [x + 13, y - 10, width, 20],
           [x - width - 13, y - 10, width, 20],
+          [x - width / 2, y + 22, width, 20],
           [x - width / 2, y - 54, width, 20],
-          [x - width / 2, y + 34, width, 20],
+          [x - width / 2, y + 44, width, 20],
+          [x - width + 6, y - 32, width, 20],
+          [x - 6, y - 32, width, 20],
+          [x - width / 2, y + 66, width, 20],
+          [x - width / 2, y - 76, width, 20],
         ];
         const box = spots.find(
           (spot) =>
@@ -240,15 +344,24 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.fillStyle = "#2f4a42";
         ctx.fillText(label, box[0] + box[2] / 2, box[1] + 10.5);
       }
+
+      if (open === 1) drawCompass(ctx, ...compass());
+
       ctx.restore();
+      if (open > 0) {
+        frameShape();
+        ctx.strokeStyle = `rgba(255,251,244,${open})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
     };
 
-    const elapsed = (now: number) => (still ? end + GLOW_MS : now - (started ?? now));
+    const elapsed = (now: number) => (still ? end + TOUR_MS : now - (started ?? now));
     const tick = (now: number) => {
       started ??= now;
       const t = elapsed(now);
       draw(t);
-      if (!still && t < end + GLOW_MS) frame = requestAnimationFrame(tick);
+      if (!still && t < end + TOUR_MS) frame = requestAnimationFrame(tick);
     };
     const redraw = () => draw(started === null && !still ? 0 : elapsed(performance.now()));
 
@@ -257,6 +370,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = canvas.height = Math.round(size * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      plant();
       redraw();
     };
 
@@ -285,6 +399,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       .then((loaded) => {
         if (cancelled) return;
         land = loaded;
+        plant();
         if (still) redraw();
         else frame = requestAnimationFrame(tick);
       });

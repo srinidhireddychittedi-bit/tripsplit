@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { routeCenter, routeZoom, type LonLat } from "@/features/map/geometry";
+import { routeCenter, routeZoom, seeded, type LonLat } from "@/features/map/geometry";
 import { searchPlaces } from "@/features/map/lookup";
 import { parsePlaces, preciseName } from "@/features/map/places";
 
@@ -69,4 +69,13 @@ describe("framing the route", () => {
     const far: LonLat[] = [delhi, [-74, 40.7]];
     expect(routeZoom(far, routeCenter(far))).toBe(1);
   });
+});
+
+it("scatters scenery the same way for the same trip", () => {
+  const first = seeded("Delhi|Udaipur");
+  const again = seeded("Delhi|Udaipur");
+  const values = [first(), first(), first()];
+  expect([again(), again(), again()]).toEqual(values);
+  expect(values.every((v) => v >= 0 && v < 1)).toBe(true);
+  expect(seeded("Goa")()).not.toBe(values[0]);
 });

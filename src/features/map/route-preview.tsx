@@ -5,9 +5,17 @@ import { Globe } from "./globe";
 import { searchPlaces } from "./lookup";
 import { MapCredit } from "./map-credit";
 
-async function Preview({ names }: { names: string[] }) {
+type Stop = { name: string; mode: string | null };
+
+async function Preview({ route }: { route: Stop[] }) {
+  const names = route.map((stop) => stop.name);
   const found = await Promise.all(names.map(searchPlaces));
-  const stops = found.flatMap((matches) => (matches?.[0] ? [matches[0]] : []));
+  const placed = found.flatMap((matches, i) => (matches?.[0] ? [{ ...matches[0], i }] : []));
+  // A leg keeps its travel mode only when both of its ends are on the map.
+  const stops = placed.map((place, n) => ({
+    ...place,
+    mode: placed[n + 1]?.i === place.i + 1 ? route[place.i].mode : null,
+  }));
   const missing = names.filter((_, i) => !found[i]?.length);
 
   if (stops.length === 0) {
@@ -45,7 +53,7 @@ async function Preview({ names }: { names: string[] }) {
 }
 
 /** The trip's stops on the globe. The rest of the page does not wait for it. */
-export function RoutePreview({ names }: { names: string[] }) {
+export function RoutePreview({ route }: { route: Stop[] }) {
   return (
     <Card className="self-start">
       <CardHeader className="pb-2">
@@ -60,7 +68,7 @@ export function RoutePreview({ names }: { names: string[] }) {
             </div>
           }
         >
-          <Preview names={names} />
+          <Preview route={route} />
         </Suspense>
       </CardContent>
     </Card>
