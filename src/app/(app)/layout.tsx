@@ -29,7 +29,7 @@ export default async function AppLayout({
         </div>
       </header>
       {user.isDemo && (
-        <p className="bg-sun/30 px-4 py-2 text-center text-sm">
+        <p className="bg-accent px-4 py-2 text-center text-sm">
           You are in a private demo.{" "}
           <Link href="/auth/sign-up" className="font-medium underline">
             Create an account
