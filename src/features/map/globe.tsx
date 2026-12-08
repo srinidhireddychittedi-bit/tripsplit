@@ -13,7 +13,12 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { routeCenter, routeZoom, seeded, type LonLat } from "./geometry";
 import { currentArt, NIGHT } from "./art-theme";
-import { drawCompass, drawScenery, drawVehicle, type SceneryKind } from "./scenery";
+import {
+  drawCompass,
+  drawScenery,
+  drawVehicle,
+  type SceneryKind,
+} from "./scenery";
 
 export type GlobeStop = {
   name: string;
@@ -21,6 +26,8 @@ export type GlobeStop = {
   lon: number;
   /** How the group leaves this stop, when chosen. */
   mode?: string | null;
+  /** Its number in the itinerary, which differs when stops between are not on the map. */
+  order?: number;
 };
 
 const SPIN_MS = 1700;
@@ -57,7 +64,9 @@ async function loadLand(detailed: boolean): Promise<Land> {
   const data = detailed
     ? await import("world-atlas/land-50m.json")
     : await import("world-atlas/land-110m.json");
-  const topology = data.default as unknown as Topology<{ land: GeometryCollection }>;
+  const topology = data.default as unknown as Topology<{
+    land: GeometryCollection;
+  }>;
   return feature(topology, topology.objects.land);
 }
 
@@ -69,7 +78,9 @@ async function loadLand(detailed: boolean): Promise<Land> {
 export function Globe({ stops }: { stops: GlobeStop[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [run, setRun] = useState(0);
-  const key = stops.map((s) => `${s.name}:${s.lat},${s.lon}:${s.mode ?? ""}`).join("|");
+  const key = stops
+    .map((s) => `${s.name}:${s.lat},${s.lon}:${s.mode ?? ""}`)
+    .join("|");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -107,12 +118,16 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       geoDistance(p, view) < Math.PI / 2 ? projection(p) : null;
 
     /** The points of one leg on screen: a gentle arc, or a great circle if far. */
-    const legPoints = (a: LonLat, b: LonLat, view: LonLat): [number, number][] => {
+    const legPoints = (
+      a: LonLat,
+      b: LonLat,
+      view: LonLat,
+    ): [number, number][] => {
       if (geoDistance(a, b) > 0.35) {
         const along = geoInterpolate(a, b);
-        return Array.from({ length: 41 }, (_, i) => screen(along(i / 40), view)).filter(
-          (p): p is [number, number] => p !== null,
-        );
+        return Array.from({ length: 41 }, (_, i) =>
+          screen(along(i / 40), view),
+        ).filter((p): p is [number, number] => p !== null);
       }
       const from = screen(a, view);
       const to = screen(b, view);
@@ -148,7 +163,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         .rotate([-center[0], -center[1]]);
       const busy = points.flatMap((point, i) => {
         const pin = screen(point, center);
-        return [...(pin ? [pin] : []), ...(i ? legPoints(points[i - 1], point, center) : [])];
+        return [
+          ...(pin ? [pin] : []),
+          ...(i ? legPoints(points[i - 1], point, center) : []),
+        ];
       });
       busy.push(compass(), [size - 45, size - 18]);
 
@@ -168,9 +186,19 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           const y = row * cell + 8 + random() * (cell - 16);
           const pick = random();
           const at = projection.invert?.([x, y]) as LonLat | undefined;
-          if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30)) continue;
+          if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30))
+            continue;
           const kinds: SceneryKind[] = onLand(x, y)
-            ? ["meadow", "tree", "pine", "hill", "tree", "flower", "meadow", "pine"]
+            ? [
+                "meadow",
+                "tree",
+                "pine",
+                "hill",
+                "tree",
+                "flower",
+                "meadow",
+                "pine",
+              ]
             : ["wave", "wave", "wave", "boat", "wave"];
           if (pick > 0.85) continue;
           scenery.push({
@@ -181,12 +209,26 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         }
       }
       // Ground patches lie under everything else.
-      scenery.sort((a, b) => Number(b.kind === "meadow") - Number(a.kind === "meadow"));
+      scenery.sort(
+        (a, b) => Number(b.kind === "meadow") - Number(a.kind === "meadow"),
+      );
     };
 
     /** Sea, land, grid and scenery: everything that sits under the route. */
-    const paintGround = (t: number, view: LonLat, open: number, shape: Land | null) => {
-      const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
+    const paintGround = (
+      t: number,
+      view: LonLat,
+      open: number,
+      shape: Land | null,
+    ) => {
+      const ocean = ctx.createRadialGradient(
+        size * 0.38,
+        size * 0.32,
+        0,
+        size / 2,
+        size / 2,
+        size * 0.55,
+      );
       // Deep lagoon on the globe; a lighter sea on the close-up map.
       ocean.addColorStop(0, art.oceanCore);
       ocean.addColorStop(0.55, art.oceanMid);
@@ -223,7 +265,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     const draw = (t: number) => {
       const spin = ease(t / SPIN_MS);
       const close = ease((t - SPIN_MS) / ZOOM_MS);
-      const view: LonLat = [center[0] - 140 * (1 - spin) + drag, center[1] * spin];
+      const view: LonLat = [
+        center[0] - 140 * (1 - spin) + drag,
+        center[1] * spin,
+      ];
       const radius = size * 0.42 * (0.6 + 0.4 * ease(t / 700));
       const scale = radius * (1 + (zoom - 1) * close);
       projection
@@ -255,7 +300,14 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       const globe = 1 - open;
       if (globe > 0) {
         const c = size / 2;
-        const halo = ctx.createRadialGradient(c, c, round * 0.96, c, c, Math.min(c, round * 1.16));
+        const halo = ctx.createRadialGradient(
+          c,
+          c,
+          round * 0.96,
+          c,
+          c,
+          Math.min(c, round * 1.16),
+        );
         halo.addColorStop(0, `rgba(${art.halo},${0.55 * globe})`);
         halo.addColorStop(0.45, `rgba(${art.haloOuter},${0.2 * globe})`);
         halo.addColorStop(1, `rgba(${art.haloOuter},0)`);
@@ -295,7 +347,14 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       // Sunlight from the upper left and a deeper limb make it read as a sphere.
       if (globe > 0) {
         const c = size / 2;
-        const light = ctx.createRadialGradient(c - round * 0.38, c - round * 0.42, 0, c, c, round);
+        const light = ctx.createRadialGradient(
+          c - round * 0.38,
+          c - round * 0.42,
+          0,
+          c,
+          c,
+          round,
+        );
         light.addColorStop(0, `rgba(${art.shine},${0.42 * globe})`);
         light.addColorStop(0.42, `rgba(${art.shine},0)`);
         light.addColorStop(0.78, `rgba(${art.shade},0)`);
@@ -311,7 +370,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         if (progress === 0) break;
         const all = legPoints(points[i - 1], points[i], view);
         if (all.length < 2) continue;
-        const part = all.slice(0, Math.max(2, Math.ceil(all.length * progress)));
+        const part = all.slice(
+          0,
+          Math.max(2, Math.ceil(all.length * progress)),
+        );
         const from = all[0];
         const to = all[all.length - 1];
         ctx.strokeStyle = art.routeGlow;
@@ -335,7 +397,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
 
       // The group on its way, in whatever each leg travels by.
       if (!still && t > end && points.length > 1) {
-        const ride = Math.min((t - end) / RIDE_MS, TOUR_MS / RIDE_MS) % (points.length - 1);
+        const ride =
+          Math.min((t - end) / RIDE_MS, TOUR_MS / RIDE_MS) %
+          (points.length - 1);
         const leg = Math.floor(ride);
         const way = legPoints(points[leg], points[leg + 1], view);
         const p = way[Math.round(ease(ride - leg) * (way.length - 1))];
@@ -361,10 +425,12 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         if (!p || pop === 0) return;
         const [tipX, tipY] = p;
         // Stops close together lean apart, each still pointing at its place.
-        const [x, y] =
-          PIN_LEANS.map(([dx, dy]): [number, number] => [tipX + dx, tipY + dy]).find(
-            ([hx, hy]) => !shown.some((o) => Math.hypot(o.x - hx, o.y - hy) < 20),
-          ) ?? [tipX, tipY - 20];
+        const [x, y] = PIN_LEANS.map(([dx, dy]): [number, number] => [
+          tipX + dx,
+          tipY + dy,
+        ]).find(
+          ([hx, hy]) => !shown.some((o) => Math.hypot(o.x - hx, o.y - hy) < 20),
+        ) ?? [tipX, tipY - 20];
         if (isEnd && !still && pop === 1) {
           const wave = ((t - appear) % 1800) / 1800;
           ctx.strokeStyle = `rgba(${art.pulse},${0.55 * (1 - wave)})`;
@@ -390,7 +456,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.arc(x, y, r * 0.7, 0, 2 * Math.PI);
         ctx.fill();
         ctx.fillStyle = art.pinText;
-        ctx.fillText(String(i + 1), x, y + 0.5);
+        ctx.fillText(String(stops[i].order ?? i + 1), x, y + 0.5);
         taken.push([x - 10, y - 10, 20, 20]);
         shown.push({ i, x, y, pop });
       });
@@ -446,7 +512,8 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       }
     };
 
-    const elapsed = (now: number) => (still ? end + TOUR_MS : now - (started ?? now));
+    const elapsed = (now: number) =>
+      still ? end + TOUR_MS : now - (started ?? now);
     let visible = true;
     let drawn = 0;
     const tick = (now: number) => {
@@ -457,12 +524,15 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         drawn = now;
         draw(t);
       }
-      if (!still && visible && t < end + TOUR_MS) frame = requestAnimationFrame(tick);
+      if (!still && visible && t < end + TOUR_MS)
+        frame = requestAnimationFrame(tick);
     };
     const resume = () => {
-      if (!still && visible && !frame && land) frame = requestAnimationFrame(tick);
+      if (!still && visible && !frame && land)
+        frame = requestAnimationFrame(tick);
     };
-    const redraw = () => draw(started === null && !still ? 0 : elapsed(performance.now()));
+    const redraw = () =>
+      draw(started === null && !still ? 0 : elapsed(performance.now()));
 
     const resize = () => {
       size = canvas.clientWidth;
@@ -505,7 +575,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       art = currentArt();
       redraw();
     });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -543,7 +616,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ref={canvasRef}
         role="img"
         aria-label={
-          stops.length ? `Map of the route: ${stops.map((s) => s.name).join(", then ")}` : "A globe"
+          stops.length
+            ? `Map of the route: ${stops.map((s) => s.name).join(", then ")}`
+            : "A globe"
         }
         className="aspect-square w-full cursor-grab touch-pan-y active:cursor-grabbing"
       />

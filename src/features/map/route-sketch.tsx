@@ -11,11 +11,17 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }) {
  * The route drawn as a journal map: plain SVG from the server, so it costs no
  * script. Stop positions are real; the contour lines and hills are ornament.
  */
-export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon: number }[] }) {
+export function RouteSketch({
+  stops,
+}: {
+  stops: { name: string; lat: number; lon: number; order?: number }[];
+}) {
   const pins = sketchLayout(stops);
   const { width, height } = SKETCH;
   const route = pins
-    .map((pin, i) => (i ? arc(pins[i - 1], pin) : `M${pin.x.toFixed(1)} ${pin.y.toFixed(1)}`))
+    .map((pin, i) =>
+      i ? arc(pins[i - 1], pin) : `M${pin.x.toFixed(1)} ${pin.y.toFixed(1)}`,
+    )
     .join("");
 
   return (
@@ -61,9 +67,18 @@ export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon
       />
       {pins.map((pin, i) => (
         <g key={i}>
-          <path d={`M${pin.x} ${pin.y}L${pin.headX} ${pin.headY}`} stroke="var(--art-trail)" strokeWidth="2" />
+          <path
+            d={`M${pin.x} ${pin.y}L${pin.headX} ${pin.headY}`}
+            stroke="var(--art-trail)"
+            strokeWidth="2"
+          />
           <circle cx={pin.x} cy={pin.y} r="2.5" fill="var(--art-trail)" />
-          <circle cx={pin.headX} cy={pin.headY} r="10" fill="var(--art-trail)" />
+          <circle
+            cx={pin.headX}
+            cy={pin.headY}
+            r="10"
+            fill="var(--art-trail)"
+          />
           <circle cx={pin.headX} cy={pin.headY} r="7" fill="var(--art-paper)" />
           <text
             x={pin.headX}
@@ -73,7 +88,7 @@ export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon
             fontWeight="700"
             fill="var(--art-trail)"
           >
-            {i + 1}
+            {stops[i].order ?? i + 1}
           </text>
         </g>
       ))}
@@ -81,7 +96,14 @@ export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon
         ({ label }, i) =>
           label && (
             <g key={i}>
-              <rect x={label.x} y={label.y} width={label.width} height="18" rx="9" fill="var(--art-paper)" />
+              <rect
+                x={label.x}
+                y={label.y}
+                width={label.width}
+                height="18"
+                rx="9"
+                fill="var(--art-paper)"
+              />
               <text
                 x={label.x + label.width / 2}
                 y={label.y + 12.5}

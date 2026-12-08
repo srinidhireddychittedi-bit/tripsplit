@@ -7,7 +7,13 @@ import type { GlobeStop } from "./globe";
 import { LazyGlobe } from "./lazy-globe";
 
 /** Shows the drawn route, and swaps in the animated globe when asked. */
-export function Journey({ stops, children }: { stops: GlobeStop[]; children: React.ReactNode }) {
+export function Journey({
+  stops,
+  children,
+}: {
+  stops: GlobeStop[];
+  children: React.ReactNode;
+}) {
   const [flying, setFlying] = useState(false);
 
   return (

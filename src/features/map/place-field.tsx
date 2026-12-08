@@ -3,7 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { Check, Loader2, MapPin, Search } from "lucide-react";
+import { Check, Loader2, MapPin, PenLine, Search } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { locatePlace } from "./actions";
 import { preciseName, type Place } from "./places";
@@ -18,7 +18,8 @@ type Lookup =
  * A place name with explicit confirmation. The name is looked up when the field
  * is left or Enter is pressed (the lookup service forbids search-as-you-type),
  * matches are listed with region and country, and nothing is chosen until the
- * person picks one. Unknown names and lookup failures still let them type text.
+ * person picks one. Any name can also be kept as a custom place ("Auntie's
+ * House"): it is saved as typed and listed beside the map, never placed on it.
  */
 export function PlaceField({
   name,
@@ -39,6 +40,7 @@ export function PlaceField({
   const [text, setText] = useState(defaultValue);
   const [lookup, setLookup] = useState<Lookup>({ state: "idle" });
   const [chosen, setChosen] = useState<Place | null>(null);
+  const [custom, setCustom] = useState(false);
   const asked = useRef(defaultValue.trim().toLowerCase());
 
   const find = (force = false) => {
@@ -51,11 +53,24 @@ export function PlaceField({
       .catch(() => null)
       .then((places) => {
         if (asked.current !== query.toLowerCase()) return;
-        setLookup(places ? { state: "found", query, places } : { state: "failed", query });
+        setLookup(
+          places
+            ? { state: "found", query, places }
+            : { state: "failed", query },
+        );
       });
   };
 
+  const keepAsTyped = () => {
+    setChosen(null);
+    setCustom(true);
+    asked.current = text.trim().toLowerCase();
+    setLookup({ state: "idle" });
+    onChosen?.(null);
+  };
+
   const choose = (place: Place) => {
+    setCustom(false);
     setChosen(place);
     setText(preciseName(place));
     asked.current = preciseName(place).toLowerCase();
@@ -80,6 +95,7 @@ export function PlaceField({
           className="pr-10"
           onChange={(e) => {
             setText(e.target.value);
+            setCustom(false);
             if (chosen) {
               setChosen(null);
               onChosen?.(null);
@@ -103,6 +119,8 @@ export function PlaceField({
             <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
           ) : chosen ? (
             <Check className="size-4 text-coral" aria-hidden />
+          ) : custom ? (
+            <PenLine className="size-4 text-coral" aria-hidden />
           ) : (
             <Search className="size-4" aria-hidden />
           )}
@@ -116,10 +134,18 @@ export function PlaceField({
             {chosen.region && `, ${chosen.region}`}
           </p>
         )}
+        {custom && (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <PenLine className="size-3 text-coral" aria-hidden />
+            Custom place: saved as typed and listed beside the map.
+          </p>
+        )}
         {lookup.state === "found" && lookup.places.length > 0 && (
           <div className="grid gap-1 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1">
             <p className="text-xs text-muted-foreground">
-              {lookup.places.length > 1 ? "Which one do you mean?" : "Is this the place?"}
+              {lookup.places.length > 1
+                ? "Which one do you mean?"
+                : "Is this the place?"}
             </p>
             <ul className="grid gap-1">
               {lookup.places.map((place) => (
@@ -132,27 +158,45 @@ export function PlaceField({
                       "transition-[background-color,transform] hover:bg-accent active:scale-[0.99]",
                     )}
                   >
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-coral" aria-hidden />
+                    <MapPin
+                      className="mt-0.5 size-4 shrink-0 text-coral"
+                      aria-hidden
+                    />
                     <span>
                       <span className="font-medium">{place.name}</span>
                       {place.region && (
-                        <span className="block text-xs text-muted-foreground">{place.region}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {place.region}
+                        </span>
                       )}
                     </span>
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={keepAsTyped}
+                  className="flex w-full items-center gap-2 rounded-xl border border-dashed px-3 py-2 text-left text-sm transition-[background-color,transform] hover:bg-accent active:scale-[0.99]"
+                >
+                  <PenLine className="size-4 shrink-0 text-coral" aria-hidden />
+                  <span>
+                    None of these: keep “{lookup.query}” as a custom place
+                  </span>
+                </button>
+              </li>
             </ul>
           </div>
         )}
         {lookup.state === "found" && lookup.places.length === 0 && (
           <p className="text-xs text-muted-foreground">
-            We could not find “{lookup.query}” on the map. You can still use the name as typed.
+            “{lookup.query}” is not on the map, so it will be saved as a custom
+            place and listed beside the map.
           </p>
         )}
         {lookup.state === "failed" && (
           <p className="text-xs text-muted-foreground">
-            The map is not answering right now. You can still use the name as typed.
+            The map is not answering right now. The name will be saved as typed.
           </p>
         )}
       </div>
