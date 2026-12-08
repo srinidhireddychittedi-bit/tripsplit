@@ -64,7 +64,7 @@ export default async function TripPage({
       </nav>
 
       {welcome && (
-        <div role="status" className="flex items-center gap-4 rounded-2xl bg-peach/50 px-5 py-3">
+        <div role="status" className="flex items-center gap-4 rounded-2xl bg-sun/40 px-5 py-3">
           <Monkey hop className="h-20" />
           <p className="text-sm">
             <span className="block text-base font-semibold text-primary">Your trip is ready!</span>

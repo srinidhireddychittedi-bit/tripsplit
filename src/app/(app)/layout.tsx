@@ -15,7 +15,7 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-svh flex-col pb-20 sm:pb-0">
-      <header className="border-b bg-card">
+      <header className="border-b bg-card/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo href="/dashboard" />
           <div className="flex items-center gap-2">
@@ -29,7 +29,7 @@ export default async function AppLayout({
         </div>
       </header>
       {user.isDemo && (
-        <p className="bg-coral/10 px-4 py-2 text-center text-sm">
+        <p className="bg-sun/30 px-4 py-2 text-center text-sm">
           You are in a private demo.{" "}
           <Link href="/auth/sign-up" className="font-medium underline">
             Create an account

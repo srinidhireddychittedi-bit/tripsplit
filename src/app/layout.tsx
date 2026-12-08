@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Plan group trips, split expenses and settle up.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7f2e9" };
+export const viewport: Viewport = { themeColor: "#FBF1DF" };
 
 // Two families only. next/font serves them from this site and sizes a
 // fallback to match, so text shows at once without jumping.

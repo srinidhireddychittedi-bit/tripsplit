@@ -20,7 +20,7 @@ export function TripTabs({ tripId }: { tripId: string }) {
   const base = `/trips/${tripId}`;
 
   return (
-    <nav aria-label="Trip" className="border-b bg-card">
+    <nav aria-label="Trip" className="border-b bg-card/60">
       <div className="mx-auto grid max-w-2xl grid-cols-5">
         {TABS.map(([path, label, Icon]) => {
           const active = path ? pathname.startsWith(base + path) : pathname === base;

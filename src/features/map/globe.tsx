@@ -185,8 +185,8 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     /** Sea, land, grid and scenery: everything that sits under the route. */
     const paintGround = (t: number, view: LonLat, open: number, shape: Land | null) => {
       const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
-      ocean.addColorStop(0, "#eef8fd");
-      ocean.addColorStop(1, "#b9d8ec");
+      ocean.addColorStop(0, "#E2F3F6");
+      ocean.addColorStop(1, "#7FC4CF");
       ctx.fillStyle = ocean;
       ctx.fillRect(0, 0, size, size);
 
@@ -197,9 +197,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.strokeStyle = "rgba(255,250,235,0.9)";
         ctx.lineWidth = 7 * open;
         if (open > 0) ctx.stroke();
-        ctx.fillStyle = open > 0.5 ? "#dde8c6" : "#d3e3c1";
+        ctx.fillStyle = open > 0.5 ? "#F2DFB4" : "#EED7A6";
         ctx.fill();
-        ctx.strokeStyle = "#a7c493";
+        ctx.strokeStyle = "#D9AE6C";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -272,13 +272,13 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         if (progress === 0) break;
         const all = legPoints(points[i - 1], points[i], view);
         const part = all.slice(0, Math.max(2, Math.ceil(all.length * progress)));
-        ctx.strokeStyle = "rgba(255,170,130,0.3)";
+        ctx.strokeStyle = "rgba(240,120,79,0.28)";
         ctx.lineWidth = 12;
         line(part);
-        ctx.strokeStyle = "rgba(255,200,170,0.8)";
+        ctx.strokeStyle = "rgba(247,185,161,0.85)";
         ctx.lineWidth = 6;
         line(part);
-        ctx.strokeStyle = "#c9603f";
+        ctx.strokeStyle = "#B23D18";
         ctx.lineWidth = 2.4;
         ctx.setLineDash([2, 7]);
         line(part);
@@ -319,21 +319,21 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           ) ?? [tipX, tipY - 20];
         const angle = Math.atan2(tipY - y, tipX - x);
         const r = 10 * pop;
-        ctx.fillStyle = "rgba(255,160,115,0.28)";
+        ctx.fillStyle = "rgba(240,120,79,0.25)";
         ctx.beginPath();
         ctx.arc(x, y, (isEnd ? 16 : 13) * pop, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.fillStyle = isEnd ? "#c9603f" : "#d97b5c";
+        ctx.fillStyle = isEnd ? "#B23D18" : "#F0784F";
         ctx.beginPath();
         ctx.arc(x, y, r, angle + 0.75, angle - 0.75 + 2 * Math.PI);
         ctx.lineTo(x + (tipX - x) * pop, y + (tipY - y) * pop);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#fffbf4";
+        ctx.fillStyle = "#FFFAF1";
         ctx.beginPath();
         ctx.arc(x, y, r * 0.7, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.fillStyle = "#a8472a";
+        ctx.fillStyle = "#8F2F12";
         ctx.fillText(String(i + 1), x, y + 0.5);
         taken.push([x - 10, y - 10, 20, 20]);
         shown.push({ i, x, y, pop });
@@ -369,7 +369,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.beginPath();
         ctx.roundRect(...box, 10);
         ctx.fill();
-        ctx.fillStyle = "#2f4a42";
+        ctx.fillStyle = "#123F4A";
         ctx.fillText(label, box[0] + box[2] / 2, box[1] + 10.5);
       }
 

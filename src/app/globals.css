@@ -4,41 +4,46 @@
 
 @layer base {
   :root {
-    /* Ivory paper and cream cards */
-    --background: 39 47% 94%; /* #F7F2E9 */
-    --card: 40 100% 98%; /* #FFFCF6 */
-    --card-foreground: 154 14% 17%;
-    --popover: 40 100% 98%;
-    --popover-foreground: 154 14% 17%;
-    --foreground: 154 14% 17%; /* ink with a hint of green */
-    /* Deep sage: headings, buttons */
-    --primary: 158 22% 24%; /* #2F4A3F */
-    --primary-foreground: 40 100% 98%;
-    --secondary: 98 21% 90%;
-    --secondary-foreground: 158 22% 20%;
-    --muted: 38 34% 90%;
-    --muted-foreground: 150 6% 38%;
-    --accent: 202 38% 91%;
-    --accent-foreground: 158 22% 20%;
-    /* Terracotta: dark enough for text on cream */
-    --coral: 15 50% 44%; /* #A9553A */
-    --coral-foreground: 40 100% 98%;
-    --sage: 98 21% 80%; /* #C9D6C0 */
-    --sky: 202 38% 86%; /* #CFE0EA */
-    --peach: 22 65% 83%; /* #F0CDB8 */
-    --lavender: 262 32% 90%; /* #E4DEEE, used rarely */
-    --destructive: 0 62% 42%;
-    --destructive-foreground: 40 100% 98%;
-    --border: 38 36% 85%; /* #E7DDCC */
-    --input: 36 24% 74%;
-    --ring: 158 22% 34%;
+    /* Golden hour: sand and sky, ocean teal, sunset. */
+    --background: 39 78% 93%; /* #FBF1DF sand */
+    --card: 39 100% 97%; /* #FFFAF1 */
+    --card-foreground: 192 61% 18%;
+    --popover: 39 100% 97%;
+    --popover-foreground: 192 61% 18%;
+    --foreground: 192 61% 18%; /* #123F4A deep sea ink */
+    --primary: 191 78% 25%; /* #0E5E6F ocean teal */
+    --primary-foreground: 39 100% 97%;
+    --secondary: 190 47% 90%;
+    --secondary-foreground: 192 61% 18%;
+    --muted: 40 67% 88%;
+    --muted-foreground: 191 18% 36%;
+    --accent: 21 86% 91%;
+    --accent-foreground: 192 61% 18%;
+    /* Sunset, dark enough for small text */
+    --coral: 14 76% 40%; /* #B23D18 */
+    --coral-foreground: 39 100% 97%;
+    --sage: 39 67% 74%; /* #E9C98F dune */
+    --sky: 192 52% 78%; /* #A9D8E4 */
+    --peach: 15 84% 63%; /* #F0784F sunset glow */
+    --sun: 39 89% 61%; /* #F4B544 */
+    --lavender: 250 41% 91%; /* used rarely */
+    --destructive: 0 66% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 39 52% 84%;
+    --input: 39 40% 73%;
+    --ring: 191 78% 25%;
     --radius: 0.875rem;
   }
   * {
     @apply border-border;
   }
+  /* Morning sky fading into sand, behind every page. */
   html {
-    @apply bg-background;
+    background: hsl(var(--background));
+  }
+  body {
+    background: linear-gradient(180deg, hsl(var(--sky) / 0.75) 0, hsl(var(--background)) 30rem)
+      no-repeat;
   }
   body {
     @apply text-foreground;

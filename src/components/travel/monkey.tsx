@@ -16,11 +16,11 @@ export function Monkey({ className, hop = false }: { className?: string; hop?: b
         strokeWidth="6"
         strokeLinecap="round"
       />
-      <rect x="66" y="68" width="24" height="32" rx="10" fill="#8fb8a8" />
-      <rect x="72" y="80" width="14" height="12" rx="4" fill="#6f9c8b" />
+      <rect x="66" y="68" width="24" height="32" rx="10" fill="#3E93A3" />
+      <rect x="72" y="80" width="14" height="12" rx="4" fill="#0E5E6F" />
       <ellipse cx="58" cy="94" rx="21" ry="24" fill="#b9825a" />
       <ellipse cx="55" cy="97" rx="12" ry="16" fill="#f4dcc0" />
-      <path d="M66 72c4 8 4 22 0 28" fill="none" stroke="#6f9c8b" strokeWidth="4" />
+      <path d="M66 72c4 8 4 22 0 28" fill="none" stroke="#0E5E6F" strokeWidth="4" />
       <g fill="#a8744f">
         <ellipse cx="46" cy="119" rx="10" ry="6" />
         <ellipse cx="72" cy="119" rx="10" ry="6" />

@@ -60,7 +60,7 @@ export default function Home() {
 
           {/* A postcard from the sample trip */}
           <figure className="relative mx-auto w-full max-w-md rounded-2xl border bg-card p-3 shadow-soft sm:rotate-1">
-            <div className="stamp absolute -left-2 -top-8 z-10 grid size-[4.5rem] -rotate-6 place-items-center bg-peach">
+            <div className="stamp absolute -left-2 -top-8 z-10 grid size-[4.5rem] -rotate-6 place-items-center bg-sun">
               <Monkey className="h-14" />
             </div>
             <Journey stops={SAMPLE_ROUTE}>

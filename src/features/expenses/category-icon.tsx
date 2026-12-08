@@ -3,10 +3,10 @@ import { BedDouble, Bus, ShoppingBag, Sparkles, Ticket, UtensilsCrossed } from "
 
 const ICONS = {
   stay: [BedDouble, "bg-lavender"],
-  food: [UtensilsCrossed, "bg-peach"],
+  food: [UtensilsCrossed, "bg-sun/50"],
   transport: [Bus, "bg-sky"],
   activities: [Ticket, "bg-sage"],
-  shopping: [ShoppingBag, "bg-peach/60"],
+  shopping: [ShoppingBag, "bg-peach/30"],
   other: [Sparkles, "bg-muted"],
 } as const;
 

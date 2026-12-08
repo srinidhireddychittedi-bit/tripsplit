@@ -5,16 +5,20 @@
 
 ## Current design system
 
+Palette "golden hour": a morning sky fading into sand, ocean teal and a sunset accent. Chosen over
+"tropical lagoon" and "desert dusk" for feeling most like setting off on a trip.
+
 | Token | Value | Use |
 |---|---|---|
-| Ivory | `#F7F2E9` | page |
-| Cream | `#FFFCF6` | cards |
-| Deep sage | `#2F4A3F` | headings, primary buttons |
-| Soft sage | `#C9D6C0` | landscape, tints |
-| Peach | `#F0CDB8` | stamps, highlights |
-| Terracotta | `#A9553A` | routes, accents, eyebrow labels |
-| Powder blue | `#CFE0EA` | sky, sea |
-| Lavender | `#E4DEEE` | rare tint |
+| Sand | `#FBF1DF` | page, under a sky-blue fade at the top |
+| Card | `#FFFAF1` | cards |
+| Deep sea ink | `#123F4A` | text (10.2:1 on sand) |
+| Ocean teal | `#0E5E6F` | primary buttons, mountains (white text 7.4:1) |
+| Sunset | `#B23D18` | accent text, routes, pins (5.2:1 on sand) |
+| Sunset glow | `#F0784F` | arrows, route glow, light tints only |
+| Sun | `#F4B544` | sun, stamp, highlights |
+| Sky | `#A9D8E4` | sky, sea, tints |
+| Dune | `#E9C98F` | land, hills |
 
 - Two fonts: Cormorant Garamond (headings, 500 and 600, with italics) and Manrope (interface and all
   money). Chosen by comparing six pairings on the same page; both draw the ₹ sign themselves.

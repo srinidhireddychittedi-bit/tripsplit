@@ -18,7 +18,7 @@ export function Logo({
       )}
     >
       <span className="grid size-8 place-items-center rounded-xl bg-primary">
-        <Route className="size-5 text-peach" aria-hidden />
+        <Route className="size-5 text-sun" aria-hidden />
       </span>
       TripSplit
     </Link>

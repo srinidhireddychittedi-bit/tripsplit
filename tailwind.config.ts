@@ -44,6 +44,7 @@ export default {
         },
         sage: "hsl(var(--sage) / <alpha-value>)",
         sky: "hsl(var(--sky) / <alpha-value>)",
+        sun: "hsl(var(--sun) / <alpha-value>)",
         peach: "hsl(var(--peach) / <alpha-value>)",
         lavender: "hsl(var(--lavender) / <alpha-value>)",
         border: "hsl(var(--border))",
