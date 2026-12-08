@@ -1,32 +1,32 @@
+"use client";
+
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Suspense } from "react";
 import { Journey } from "./journey";
-import { searchPlaces } from "./lookup";
 import { placeFor } from "./places";
+import { usePlaces, type Found } from "./places-provider";
 import { MapCredit } from "./map-credit";
 import { RouteSketch } from "./route-sketch";
 
 type Stop = { name: string; mode: string | null };
 
-/**
- * How long the map waits for the lookup service. New names are looked up one a
- * second (the service's limit), so a long new route takes a few seconds; past
- * this the map draws what it has and the rest show on the next visit.
- */
-const MAP_WAIT_MS = 8000;
-
-async function Preview({ route }: { route: Stop[] }) {
-  const deadline = new Promise<null>((done) =>
-    setTimeout(() => done(null), MAP_WAIT_MS),
-  );
-  const found = await Promise.all(
-    route.map((stop) => Promise.race([searchPlaces(stop.name), deadline])),
-  );
+function Preview({ route }: { route: Stop[] }) {
+  const answers = usePlaces();
+  const found: Found[] = route.map((stop) => answers[stop.name]);
+  const waiting = found.filter((f) => f === undefined).length;
+  if (waiting === route.length) {
+    return (
+      <div className="grid gap-3" aria-busy="true">
+        <span className="sr-only">Finding your places…</span>
+        <Skeleton className="aspect-[18/13] w-full" />
+        <Skeleton className="mx-auto h-9 w-44 rounded-full" />
+      </div>
+    );
+  }
   const located = route.map((stop, i) => ({
     stop,
     i,
-    place: placeFor(stop.name, found[i]),
+    place: placeFor(stop.name, found[i] ?? null),
   }));
   const placed = located.flatMap(({ place, i }) =>
     place ? [{ ...place, i }] : [],
@@ -38,7 +38,8 @@ async function Preview({ route }: { route: Stop[] }) {
     order: place.i + 1,
     mode: placed[n + 1]?.i === place.i + 1 ? route[place.i].mode : null,
   }));
-  const unmapped = located.filter(({ place }) => !place);
+  // Still being looked up: neither drawn nor listed as missing yet.
+  const unmapped = located.filter(({ place, i }) => !place && found[i] !== undefined);
 
   return (
     <>
@@ -68,9 +69,16 @@ async function Preview({ route }: { route: Stop[] }) {
         </>
       ) : (
         <p className="text-center text-sm text-muted-foreground">
-          {found.every((places) => places === null)
+          {waiting > 0
+            ? "Finding your places…"
+            : found.every((places) => places === null)
             ? "The map service is not answering right now. Your itinerary is unaffected; the map will appear on a later visit."
             : "None of these stops is on the map yet, so there is nothing to draw. The itinerary below has them all."}
+        </p>
+      )}
+      {waiting > 0 && stops.length > 0 && (
+        <p className="text-center text-xs text-muted-foreground" aria-live="polite">
+          Finding {waiting} more place{waiting === 1 ? "" : "s"}…
         </p>
       )}
       {unmapped.length > 0 && (
@@ -97,7 +105,7 @@ function Unmapped({
 }: {
   stops: { stop: Stop; i: number }[];
   route: Stop[];
-  failed: (unknown[] | null)[];
+  failed: Found[];
 }) {
   const where = (i: number) => {
     const before = route[i - 1]?.name;
@@ -132,7 +140,11 @@ function Unmapped({
   );
 }
 
-/** The trip's stops on the globe. The rest of the page does not wait for it. */
+/**
+ * The trip's stops on a drawn map and the globe. Places are looked up in the
+ * browser after the page has loaded (see PlacesProvider), so the page never
+ * waits for the lookup service.
+ */
 export function RoutePreview({ route }: { route: Stop[] }) {
   return (
     <Card className="self-start">
@@ -140,17 +152,7 @@ export function RoutePreview({ route }: { route: Stop[] }) {
         <h2 className="text-primary">Your journey</h2>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <Suspense
-          fallback={
-            <div className="grid gap-3" aria-busy="true">
-              <span className="sr-only">Finding your places…</span>
-              <Skeleton className="aspect-[18/13] w-full" />
-              <Skeleton className="mx-auto h-9 w-44 rounded-full" />
-            </div>
-          }
-        >
-          <Preview route={route} />
-        </Suspense>
+        <Preview route={route} />
       </CardContent>
     </Card>
   );

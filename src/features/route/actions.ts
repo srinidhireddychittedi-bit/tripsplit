@@ -1,5 +1,6 @@
 "use server";
 
+import { rememberPicked } from "@/features/map/picked";
 import type { ActionState } from "@/components/action-form";
 import { moveStop } from "@/domain/route";
 import { getTrip } from "@/features/trips/queries";
@@ -37,6 +38,7 @@ const run = <T extends { tripId: string }>(
   });
 
 export async function addStop(_: ActionState, form: FormData) {
+  rememberPicked(form, "name", String(form.get("name") ?? ""));
   return run(
     addStopSchema,
     form,
@@ -56,6 +58,7 @@ export async function addStop(_: ActionState, form: FormData) {
 }
 
 export async function updateStop(_: ActionState, form: FormData) {
+  rememberPicked(form, "name", String(form.get("name") ?? ""));
   return run(
     updateStopSchema,
     form,

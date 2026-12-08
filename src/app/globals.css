@@ -177,6 +177,13 @@
   .reveal[open] > summary::after {
     content: "−";
   }
+  /* The main action of a card: filled, so it is found at a glance. */
+  .reveal-primary > summary {
+    @apply border-primary bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+  }
+  .reveal-primary > summary::after {
+    @apply text-primary-foreground;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -271,12 +278,6 @@
   50% { transform: translateX(3px); }
 }
 /* Micro-interactions: short, calm, never in the way. */
-.stop-item {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.stop-item:has(button:disabled) {
-  opacity: 0.45;
-}
 .shimmer {
   background-image: linear-gradient(
     100deg,

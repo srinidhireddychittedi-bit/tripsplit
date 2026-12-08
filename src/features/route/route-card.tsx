@@ -1,6 +1,6 @@
 import { ActionForm } from "@/components/action-form";
 import { StopPlace } from "@/features/map/stop-place";
-import { Suspense } from "react";
+import { Pencil, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +29,16 @@ function stay(minutes: number) {
   );
 }
 
-export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
+export function RouteCard({
+  trip,
+  canEdit,
+  readOnlyReason,
+}: {
+  trip: Trip;
+  canEdit: boolean;
+  /** Why the route cannot be changed, said instead of silently hiding controls. */
+  readOnlyReason?: string;
+}) {
   const stops = [...trip.route_stops].sort((a, b) => a.position - b.position);
   const legs = new Map(trip.route_segments.map((s) => [s.from_stop_id, s]));
   const base = { tripId: trip.id, routeVersion: trip.route_version };
@@ -40,13 +49,61 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
     <Card>
       <CardHeader>
         <h2 className="text-primary">Your route</h2>
-        {canEdit && (
+        {canEdit ? (
           <p className="text-sm text-muted-foreground">
-            Edit a stop, choose how you travel, or add a new place.
+            Add a stop, edit any place (the start and destination too), change how you
+            travel, or reorder.
           </p>
+        ) : (
+          readOnlyReason && (
+            <p role="note" className="rounded-lg bg-secondary px-3 py-2 text-sm">
+              {readOnlyReason}
+            </p>
+          )
         )}
       </CardHeader>
       <CardContent className="grid gap-4">
+        {canEdit && (
+          <details id="add-stop" className="reveal reveal-primary text-sm">
+            <summary>
+              <Plus className="size-4" aria-hidden /> Add a stop
+            </summary>
+            <div className="pt-3">
+              <ActionForm
+                action={addStop}
+                hidden={base}
+                submitLabel="Add stop"
+                pendingLabel="Adding…"
+              >
+                <div key={trip.route_version} className="grid gap-3">
+                  <div className="grid gap-1">
+                    <Label htmlFor="position">Where in the route?</Label>
+                    <select
+                      id="position"
+                      name="position"
+                      // Before the destination is the usual place.
+                      defaultValue={stops.length - 1}
+                      className={SELECT}
+                    >
+                      <option value={0}>
+                        Before {stops[0]?.name} (new start)
+                      </option>
+                      {stops.map((stop, index) => (
+                        <option key={stop.id} value={index + 1}>
+                          After {stop.name}
+                          {index === stops.length - 1
+                            ? " (new destination)"
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <StopFields id="new" />
+                </div>
+              </ActionForm>
+            </div>
+          </details>
+        )}
         <ol className="grid gap-1">
           {stops.map((stop, index) => {
             const leg =
@@ -62,7 +119,7 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             return (
               <li
                 key={stop.id}
-                className="stop-item relative pl-10 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+                className="stop-item relative pl-10"
               >
                 <span
                   aria-hidden
@@ -77,9 +134,12 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                   />
                 )}
                 <p className="pt-0.5 font-semibold">{stop.name}</p>
-                <Suspense fallback={null}>
-                  <StopPlace name={stop.name} />
-                </Suspense>
+                {(index === 0 || index === stops.length - 1) && (
+                  <p className="text-xs font-medium uppercase tracking-wider text-coral">
+                    {index === 0 ? "Start" : "Destination"}
+                  </p>
+                )}
+                <StopPlace name={stop.name} />
                 {details.length > 0 && (
                   <p className="text-sm text-muted-foreground">
                     {details.join(" · ")}
@@ -88,7 +148,10 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                 {stop.notes && <p className="text-sm">{stop.notes}</p>}
                 {canEdit && (
                   <details className="reveal pt-1 text-sm">
-                    <summary>Edit stop</summary>
+                    <summary>
+                      <Pencil className="size-3.5" aria-hidden /> Edit{" "}
+                      {index === 0 ? "start" : index === stops.length - 1 ? "destination" : "stop"}
+                    </summary>
                     <div className="grid gap-3 py-2">
                       <ActionForm
                         action={updateStop}
@@ -210,45 +273,6 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           })}
         </ol>
 
-        {canEdit && (
-          <details className="reveal text-sm">
-            <summary>Add a stop</summary>
-            <div className="pt-3">
-              <ActionForm
-                action={addStop}
-                hidden={base}
-                submitLabel="Add stop"
-                pendingLabel="Adding…"
-              >
-                <div key={trip.route_version} className="grid gap-3">
-                  <div className="grid gap-1">
-                    <Label htmlFor="position">Where in the route?</Label>
-                    <select
-                      id="position"
-                      name="position"
-                      // Before the destination is the usual place.
-                      defaultValue={stops.length - 1}
-                      className={SELECT}
-                    >
-                      <option value={0}>
-                        Before {stops[0]?.name} (new start)
-                      </option>
-                      {stops.map((stop, index) => (
-                        <option key={stop.id} value={index + 1}>
-                          After {stop.name}
-                          {index === stops.length - 1
-                            ? " (new destination)"
-                            : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <StopFields id="new" />
-                </div>
-              </ActionForm>
-            </div>
-          </details>
-        )}
       </CardContent>
     </Card>
   );

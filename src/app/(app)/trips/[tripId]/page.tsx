@@ -6,7 +6,9 @@ import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PlacesProvider } from "@/features/map/places-provider";
 import { RoutePreview } from "@/features/map/route-preview";
+import { AddStopLink } from "@/features/route/add-stop-link";
 import { RouteCard } from "@/features/route/route-card";
 import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
@@ -28,6 +30,20 @@ export default async function TripPage({
   const { trip, me, canWrite } = await loadTrip(tripId);
 
   const travelling = trip.trip_members.filter((m) => m.left_at === null);
+  const route = [...trip.route_stops]
+    .sort((a, b) => a.position - b.position)
+    .map((stop) => ({
+      name: stop.name,
+      mode: trip.route_segments.find((s) => s.from_stop_id === stop.id)?.mode ?? null,
+    }));
+  const readOnlyReason =
+    trip.status === "closed"
+      ? `This trip is closed, so the route cannot change.${
+          me?.role === "admin" ? " Reopen it from Balances to edit it again." : ""
+        }`
+      : me?.left_at
+        ? "You have left this trip, so you can look but not change the route."
+        : undefined;
 
   return (
     <PageContainer className="grid gap-4">
@@ -51,6 +67,7 @@ export default async function TripPage({
             </Link>
           </Button>
         )}
+        {canWrite && <AddStopLink />}
         {canWrite && me?.role === "admin" && !trip.is_demo && (
           <Button asChild variant="outline">
             <Link href={`/trips/${trip.id}/members`}>
@@ -86,17 +103,15 @@ export default async function TripPage({
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
-        <RoutePreview
-          route={[...trip.route_stops]
-            .sort((a, b) => a.position - b.position)
-            .map((stop) => ({
-              name: stop.name,
-              mode: trip.route_segments.find((s) => s.from_stop_id === stop.id)?.mode ?? null,
-            }))}
-        />
-        <RouteCard trip={trip} canEdit={canWrite} />
-      </div>
+      {/* The editor comes first on a phone; on a wide screen the map sits beside it. */}
+      <PlacesProvider names={route.map((stop) => stop.name)}>
+        <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
+          <RouteCard trip={trip} canEdit={canWrite} readOnlyReason={readOnlyReason} />
+          <div className="lg:order-first">
+            <RoutePreview route={route} />
+          </div>
+        </div>
+      </PlacesProvider>
 
       <Card>
         <CardContent className="flex flex-wrap items-center gap-3 p-5">

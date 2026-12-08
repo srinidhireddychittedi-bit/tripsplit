@@ -1,15 +1,17 @@
+"use client";
+
 import { MapPin, PenLine } from "lucide-react";
-import { searchPlaces } from "./lookup";
 import { placeFor } from "./places";
+import { usePlaces } from "./places-provider";
 
 /**
  * Under a stop's name in the itinerary: where it is, or that it is a custom
- * place. Uses the same cached lookup as the map, so it costs no extra request.
- * Says nothing while the lookup service is unavailable.
+ * place. Shares the map's lookup, so it costs no extra request. Says nothing
+ * while looking or while the lookup service is unavailable.
  */
-export async function StopPlace({ name }: { name: string }) {
-  const found = await searchPlaces(name);
-  if (found === null) return null;
+export function StopPlace({ name }: { name: string }) {
+  const found = usePlaces()[name];
+  if (!found) return null;
   const place = placeFor(name, found);
   return place ? (
     <p className="flex items-center gap-1 text-xs text-muted-foreground">

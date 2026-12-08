@@ -1,6 +1,7 @@
 "use server";
 
 import type { ActionState } from "@/components/action-form";
+import { rememberPicked } from "@/features/map/picked";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth";
 import { revalidatePath } from "next/cache";
@@ -13,6 +14,8 @@ export async function createTrip(_: ActionState, form: FormData): Promise<Action
   if (!input.success) return { error: input.error.issues[0].message };
 
   const trip = input.data;
+  rememberPicked(form, "origin", trip.origin);
+  rememberPicked(form, "destination", trip.destination);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_trip", {
     p_name: trip.name,
