@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/server/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { enrichDemoTrip } from "@/features/demo/enrich";
+import { logEvent } from "@/server/log";
 import { authErrorMessage } from "./errors";
 import { signInSchema, signUpSchema } from "./schema";
 
@@ -95,9 +97,25 @@ export async function startDemo(): Promise<FormState> {
     const { error } = await supabase.auth.signInAnonymously();
     if (error) return { error: authErrorMessage(error) };
   }
-  const { error } = await supabase.rpc("create_demo_trip");
+  const { data: tripId, error } = await supabase.rpc("create_demo_trip");
+  if (!error && tripId) {
+    try {
+      await enrichDemoTrip(supabase, tripId);
+    } catch (e) {
+      logEvent("demo_enrich_failed", { message: e instanceof Error ? e.message : "unknown" });
+    }
+  }
   if (error) return { error: "Could not prepare the demo trip. Please retry." };
 
   revalidatePath("/", "layout");
   redirect("/dashboard");
+}
+
+/** Starts the sample trip from scratch: a new anonymous visitor, a new trip. */
+export async function restartDemo(): Promise<void> {
+  const user = await getUser();
+  if (!user?.isDemo) redirect("/dashboard");
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  await startDemo();
 }

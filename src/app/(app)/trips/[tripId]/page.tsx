@@ -1,3 +1,4 @@
+import { DemoGuide } from "@/features/demo/demo-guide";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { StampArt } from "@/components/travel/art";
@@ -63,6 +64,8 @@ export default async function TripPage({
           </Link>
         </Button>
       </nav>
+
+      {trip.is_demo && <DemoGuide tripId={trip.id} />}
 
       {welcome && (
         <div
