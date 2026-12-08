@@ -1,17 +1,17 @@
 import { DemoGuide } from "@/features/demo/demo-guide";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import { StampArt } from "@/components/travel/art";
-import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlacesProvider } from "@/features/map/places-provider";
 import { RoutePreview } from "@/features/map/route-preview";
 import { AddStopLink } from "@/features/route/add-stop-link";
+import { routeReadOnlyReason } from "@/features/route/read-only";
 import { RouteCard } from "@/features/route/route-card";
 import { loadTrip } from "@/features/trips/context";
 import { TripSettings } from "@/features/trips/settings-form";
+import { WelcomeBanner } from "@/features/trips/welcome-banner";
 import { formatDate } from "@/lib/datetime";
 import { Plus, Scale, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ export default async function TripPage({
 }) {
   const { tripId } = await params;
   const { welcome } = await searchParams;
-  const { trip, me, canWrite } = await loadTrip(tripId);
+  const { trip, me, canWrite, isAdmin } = await loadTrip(tripId);
 
   const travelling = trip.trip_members.filter((m) => m.left_at === null);
   const route = [...trip.route_stops]
@@ -37,14 +37,7 @@ export default async function TripPage({
       name: stop.name,
       mode: trip.route_segments.find((s) => s.from_stop_id === stop.id)?.mode ?? null,
     }));
-  const readOnlyReason =
-    trip.status === "closed"
-      ? `This trip is closed, so the route cannot change.${
-          me?.role === "admin" ? " Reopen it from Balances to edit it again." : ""
-        }`
-      : me?.left_at
-        ? "A departure is recorded for you, so you can look but not change the route."
-        : undefined;
+  const readOnlyReason = routeReadOnlyReason(trip.status, me);
 
   return (
     <PageContainer className="grid gap-4">
@@ -69,7 +62,7 @@ export default async function TripPage({
           </Button>
         )}
         {canWrite && <AddStopLink />}
-        {canWrite && me?.role === "admin" && !trip.is_demo && (
+        {isAdmin && !trip.is_demo && (
           <Button asChild variant="outline">
             <Link href={`/trips/${trip.id}/members`}>
               <UserPlus aria-hidden /> Invite friends
@@ -83,28 +76,11 @@ export default async function TripPage({
         </Button>
       </nav>
 
-      {canWrite && me?.role === "admin" && <TripSettings trip={trip} />}
+      {isAdmin && <TripSettings trip={trip} />}
 
       {trip.is_demo && <DemoGuide tripId={trip.id} />}
 
-      {welcome && (
-        <div
-          role="status"
-          className="celebrate relative flex items-center gap-4 overflow-hidden rounded-2xl border border-sun/60 bg-accent px-5 py-3 [--stamp-hole:hsl(var(--accent))]"
-        >
-          <span aria-hidden className="confetti">
-            {Array.from({ length: 12 }, (_, i) => (
-              <i key={i} style={{ "--i": i } as React.CSSProperties} />
-            ))}
-          </span>
-          <StampArt label="Trip created" className="stamp-in h-20 shrink-0" />
-          <Monkey hop className="h-16 shrink-0" />
-          <p className="text-sm">
-            <span className="block text-base font-semibold text-primary">Your trip is ready!</span>
-            Invite your friends with the button above, then add your stops below.
-          </p>
-        </div>
-      )}
+      {welcome && <WelcomeBanner />}
 
       {/* The editor comes first on a phone; on a wide screen the map sits beside it. */}
       <PlacesProvider names={route.map((stop) => stop.name)}>

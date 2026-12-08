@@ -172,7 +172,8 @@ describe("parsePlaces and things that are not places", () => {
       lon: "75.85",
       category: "historic",
     };
-    for (const item of [town, station, fort])
+    for (const item of [town, station, fort]) {
       expect(parsePlaces([item]).map((p) => p.name)).toEqual([item.name]);
+    }
   });
 });

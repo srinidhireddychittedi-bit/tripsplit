@@ -7,6 +7,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test",
     "db:types": "node scripts/gen-types.mjs",
     "test:live": "node --env-file=.env.local tests/live-isolation.mjs",
     "bench": "BENCH=1 vitest run tests/bench"

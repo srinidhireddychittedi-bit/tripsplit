@@ -226,7 +226,19 @@ npm run build
 ```
 
 `npm test` runs the domain tests and the database tests on embedded Postgres; it needs no Supabase
-project.
+project. `npm run check` runs lint, typecheck and tests together.
+
+### Code quality
+
+- **Continuous integration:** `.github/workflows/ci.yml` runs lint, typecheck, tests and a production
+  build on every push to `main` and on every pull request.
+- **TypeScript:** `strict` plus `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`,
+  `noImplicitOverride` and `noFallthroughCasesInSwitch`.
+- **ESLint:** the Next.js rules plus `eqeqeq`, `curly`, `no-console`, no `any`, and type-only imports.
+- **Layers:** pure money logic in `src/domain`, data access and authorization in `src/server`, feature
+  UI, actions and Zod schemas in `src/features/<name>`, and thin route files in `src/app`. Page wording
+  and permission rules, such as `src/features/balances/copy.ts`, are plain functions with their own tests.
+- **Configuration:** the Supabase settings are read and checked in one place, `src/lib/env.ts`.
 
 ## Environment variables
 

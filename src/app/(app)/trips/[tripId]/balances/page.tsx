@@ -5,6 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatMoney } from "@/domain";
 import { closeTrip, reopenTrip, setPaid } from "@/features/balances/actions";
+import {
+  balanceLabel,
+  canChangeSettlement,
+  closedSummary,
+  isActiveAdmin,
+  planSummary,
+  settlementStep,
+} from "@/features/balances/copy";
 import { settlementPosition } from "@/features/balances/position";
 import { listSettlements, type Settlement } from "@/features/balances/queries";
 import { SettlementSteps } from "@/features/balances/steps";
@@ -44,15 +52,13 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
   const { balances, plan } = position;
   const closed = trip.status === "closed";
   // Hides controls only; the database functions enforce the same rules.
-  const isAdmin = me?.role === "admin" && me.left_at === null;
+  const isAdmin = isActiveAdmin(me);
   const paid = settlements.filter((s) => s.status === "paid");
   const unpaid = settlements.length - paid.length;
 
   const row = (s: Settlement) => {
     const done = s.status === "paid";
-    const receiverOrAdmin = isAdmin || me?.id === s.to_member_id;
-    const mayChange =
-      closed && (receiverOrAdmin || (!done && me?.id === s.from_member_id));
+    const mayChange = canChangeSettlement(me, s, closed);
     return (
       <TransferRow
         key={s.id}
@@ -91,18 +97,14 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
   return (
     <PageContainer className="grid max-w-2xl gap-4">
       <PageHeader eyebrow={trip.name} title="Balances" />
-      <SettlementSteps current={closed ? 2 : expenses.length > 0 ? 1 : 0} />
+      <SettlementSteps current={settlementStep(closed, expenses.length)} />
 
       {closed ? (
         <Card>
           <CardHeader>
             <h2 className="text-primary">Final settlement</h2>
             <p className="text-sm text-muted-foreground">
-              {settlements.length === 0
-                ? "The trip is closed and nobody owes anything."
-                : unpaid === 0
-                  ? "The trip is closed and every payment is marked as paid."
-                  : `The trip is closed. ${unpaid} payment(s) still to be made.`}{" "}
+              {closedSummary(settlements.length, unpaid)}{" "}
               <Link href={`/trips/${trip.id}/summary`} className="text-primary underline">
                 See the trip summary
               </Link>
@@ -129,11 +131,7 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
             <CardHeader>
               <h2 className="text-primary">Settle up</h2>
               <p className="text-sm text-muted-foreground">
-                {plan.transactionCount === 0
-                  ? "Everyone is square."
-                  : `${plan.transactionCount} payment(s) clear every balance${
-                      plan.isMinimal ? ", the fewest possible" : ""
-                    }. These are suggestions until the trip is closed.`}
+                {planSummary(plan.transactionCount, plan.isMinimal)}
               </p>
               {plan.transactionCount > 0 && (
                 <p className="text-sm text-muted-foreground">
@@ -201,11 +199,7 @@ export default async function BalancesPage({ params }: { params: Promise<{ tripI
                 <div className="flex justify-between gap-3">
                   <span className="font-medium">{names.get(b.memberId)}</span>
                   <span className="font-semibold tabular-nums">
-                    {b.outstanding > 0
-                      ? `gets back ${money(b.outstanding)}`
-                      : b.outstanding < 0
-                        ? `owes ${money(-b.outstanding)}`
-                        : "square"}
+                    {balanceLabel(b.outstanding, money)}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">

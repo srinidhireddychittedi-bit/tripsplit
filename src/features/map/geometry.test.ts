@@ -85,8 +85,11 @@ describe("sketchLayout with close and far places", () => {
     ];
     const pins = sketchLayout(stops);
     expect(pins).toHaveLength(7);
-    for (let i = 0; i < pins.length; i++)
-      for (let j = i + 1; j < pins.length; j++)
-        expect(Math.hypot(pins[i].headX - pins[j].headX, pins[i].headY - pins[j].headY)).toBeGreaterThanOrEqual(20);
+    for (let i = 0; i < pins.length; i++) {
+      for (let j = i + 1; j < pins.length; j++) {
+        const gap = Math.hypot(pins[i].headX - pins[j].headX, pins[i].headY - pins[j].headY);
+        expect(gap).toBeGreaterThanOrEqual(20);
+      }
+    }
   });
 });

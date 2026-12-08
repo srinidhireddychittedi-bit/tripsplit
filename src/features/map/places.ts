@@ -55,8 +55,9 @@ export function parsePlaces(body: unknown): Place[] {
     ]
       .filter(Boolean)
       .join(", ");
-    if (!places.has(region))
+    if (!places.has(region)) {
       places.set(region, { name: short, region, lat, lon });
+    }
   }
   return [...places.values()];
 }

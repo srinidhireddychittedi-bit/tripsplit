@@ -14,7 +14,7 @@ export async function loadTrip(tripId: string, path = "") {
     trip,
     me,
     canWrite,
-    isAdmin: canWrite && me!.role === "admin",
+    isAdmin: canWrite && me?.role === "admin",
     names: new Map(trip.trip_members.map((m) => [m.id, m.display_name])),
   };
 }

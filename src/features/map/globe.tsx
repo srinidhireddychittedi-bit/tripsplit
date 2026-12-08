@@ -193,8 +193,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           const y = row * cell + 8 + random() * (cell - 16);
           const pick = random();
           const at = projection.invert?.([x, y]) as LonLat | undefined;
-          if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30))
+          if (!at || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 30)) {
             continue;
+          }
           const kinds: SceneryKind[] = onLand(x, y)
             ? [
                 "meadow",
@@ -535,12 +536,14 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         drawn = now;
         draw(t);
       }
-      if (!still && visible && t < end + TOUR_MS)
+      if (!still && visible && t < end + TOUR_MS) {
         frame = requestAnimationFrame(tick);
+      }
     };
     const resume = () => {
-      if (!still && visible && !frame && land)
+      if (!still && visible && !frame && land) {
         frame = requestAnimationFrame(tick);
+      }
     };
     const redraw = () =>
       draw(started === null && !still ? 0 : elapsed(performance.now()));

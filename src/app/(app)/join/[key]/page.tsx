@@ -26,6 +26,47 @@ async function findInvitation(key: string) {
   return data[0] ?? null;
 }
 
+type Invitation = Awaited<ReturnType<typeof findInvitation>>;
+
+/** What the visitor can do with this invitation. */
+function InvitationAction({
+  inviteKey,
+  invitation,
+  isDemo,
+}: {
+  inviteKey: string;
+  invitation: Invitation;
+  isDemo: boolean;
+}) {
+  if (!invitation) {
+    return (
+      <Button asChild variant="outline">
+        <Link href="/join">Enter a code instead</Link>
+      </Button>
+    );
+  }
+  if (invitation.already_member) {
+    return <JoinButton inviteKey={inviteKey} label="You are already in. Open the trip" />;
+  }
+  if (isDemo) {
+    return (
+      <form action={signOut} className="grid gap-2">
+        <input
+          type="hidden"
+          name="next"
+          value={`/auth/sign-up?next=${encodeURIComponent(`/join/${inviteKey}`)}`}
+        />
+        <p className="text-sm">Demo accounts cannot join real trips.</p>
+        <SubmitButton pendingLabel="Leaving demo…">Leave demo and create an account</SubmitButton>
+      </form>
+    );
+  }
+  if (invitation.is_closed) {
+    return <p className="text-sm">This trip is closed to new members.</p>;
+  }
+  return <JoinButton inviteKey={inviteKey} />;
+}
+
 export default async function InvitationPage({
   params,
 }: {
@@ -49,31 +90,7 @@ export default async function InvitationPage({
           </p>
         </CardHeader>
         <CardContent className="grid gap-3">
-          {!invitation ? (
-            <Button asChild variant="outline">
-              <Link href="/join">Enter a code instead</Link>
-            </Button>
-          ) : invitation.already_member ? (
-            <JoinButton inviteKey={key} label="You are already in. Open the trip" />
-          ) : user.isDemo ? (
-            <form action={signOut} className="grid gap-2">
-              <input
-                type="hidden"
-                name="next"
-                value={`/auth/sign-up?next=${encodeURIComponent(`/join/${key}`)}`}
-              />
-              <p className="text-sm">
-                Demo accounts cannot join real trips.
-              </p>
-              <SubmitButton pendingLabel="Leaving demo…">
-                Leave demo and create an account
-              </SubmitButton>
-            </form>
-          ) : invitation.is_closed ? (
-            <p className="text-sm">This trip is closed to new members.</p>
-          ) : (
-            <JoinButton inviteKey={key} />
-          )}
+          <InvitationAction inviteKey={key} invitation={invitation} isDemo={user.isDemo} />
         </CardContent>
       </Card>
     </PageContainer>
