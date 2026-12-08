@@ -10,9 +10,10 @@ export function InviteCard({
 }: {
   tripId: string;
   origin: string;
-  invitation: { code: string; token: string } | null;
+  invitation: { code: string; token: string; expires_at: string | null } | null;
 }) {
-  const link = invitation && `${origin}/join/${invitation.token}`;
+  const expired = Boolean(invitation?.expires_at && new Date(invitation.expires_at) <= new Date());
+  const link = invitation && !expired && `${origin}/join/${invitation.token}`;
 
   return (
     <Card>
@@ -31,17 +32,37 @@ export function InviteCard({
               <span className="font-mono text-lg tracking-widest">{invitation.code}</span>
               <CopyButton text={invitation.code} label="Copy code" />
             </div>
+            <p className="text-xs text-muted-foreground">
+              {invitation.expires_at
+                ? `Works until ${new Date(invitation.expires_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} (India time).`
+                : "Works until you replace or turn it off."}
+            </p>
           </>
+        )}
+        {expired && (
+          <p role="note" className="rounded-lg bg-secondary px-3 py-2 text-sm">
+            The last invitation has expired. Create a new one to invite more people.
+          </p>
         )}
         <div className="flex flex-wrap gap-2">
           <ActionForm
             action={createInvitation}
             hidden={{ tripId }}
-            submitLabel={invitation ? "Replace link and code" : "Create invitation"}
+            submitLabel={link ? "Replace link and code" : "Create invitation"}
             pendingLabel="Creating…"
-            variant={invitation ? "outline" : "default"}
-          />
-          {invitation && (
+            variant={link ? "outline" : "default"}
+          >
+            <label className="grid gap-1 text-sm">
+              Link works for
+              <select name="validDays" defaultValue="7" className="field-select">
+                <option value="1">1 day</option>
+                <option value="7">7 days</option>
+                <option value="30">30 days</option>
+                <option value="0">Until turned off</option>
+              </select>
+            </label>
+          </ActionForm>
+          {link && (
             <ActionForm
               action={revokeInvitation}
               hidden={{ tripId }}

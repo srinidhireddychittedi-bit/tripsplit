@@ -4,7 +4,7 @@ import type { ActionState } from "@/components/action-form";
 import { runTripAction, type Client } from "@/server/trip-action";
 import type { z } from "zod";
 import { memberErrorMessage } from "./errors";
-import { correctionSchema, memberSchema, roleSchema, tripSchema } from "./schema";
+import { correctionSchema, memberSchema, roleSchema, tripSchema, invitationSchema } from "./schema";
 
 const run = <T extends { tripId: string }>(
   schema: z.ZodType<T>,
@@ -67,9 +67,16 @@ export async function leaveTrip(_: ActionState, form: FormData) {
 
 export async function createInvitation(_: ActionState, form: FormData) {
   return run(
-    tripSchema,
+    invitationSchema,
     form,
-    (db, i) => db.rpc("create_invitation", { p_trip_id: i.tripId }),
+    (db, i) =>
+      db.rpc("create_invitation", {
+        p_trip_id: i.tripId,
+        // The database refuses to join through a link past this time.
+        ...(i.validDays !== "0" && {
+          p_expires_at: new Date(Date.now() + Number(i.validDays) * 864e5).toISOString(),
+        }),
+      }),
     () => "New invitation ready. Older links no longer work.",
   );
 }

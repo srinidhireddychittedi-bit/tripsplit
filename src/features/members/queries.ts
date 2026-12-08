@@ -5,7 +5,7 @@ export async function getInvitation(tripId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trip_invitations")
-    .select("code, token")
+    .select("code, token, expires_at")
     .eq("trip_id", tripId)
     .is("revoked_at", null)
     .maybeSingle();

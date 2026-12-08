@@ -2,6 +2,11 @@ import { z } from "zod";
 
 export const tripSchema = z.object({ tripId: z.uuid() });
 
+/** How long a new invitation works: never expires, or a number of days. */
+export const invitationSchema = tripSchema.extend({
+  validDays: z.enum(["0", "1", "7", "30"]).default("7"),
+});
+
 export const memberSchema = tripSchema.extend({
   memberId: z.uuid(),
   version: z.coerce.number().int().positive(),
