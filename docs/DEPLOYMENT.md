@@ -67,3 +67,30 @@ After this, every push to `main` deploys to production. Push only after the chec
 Sources: [pausing](https://supabase.com/docs/guides/platform/free-project-pausing),
 [rate limits](https://supabase.com/docs/guides/auth/rate-limits),
 [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) (read 7 Dec 2026).
+
+## Release checklist (8 December 2026)
+
+Checked from the repository and the live site; items marked **owner** need the
+Supabase or Vercel dashboard, which the code cannot see.
+
+| Item | Status |
+|---|---|
+| Build, lint, typecheck, tests | Pass locally (see `docs/QA_REPORT.md`) |
+| Vercel region | `bom1` (Mumbai) via `vercel.json`, next to the Supabase project |
+| Node version | 24 (`.nvmrc`, `engines`) |
+| Environment variables | Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are read; **owner** to confirm both are set for Production and Preview in Vercel, and that no secret key is set as `NEXT_PUBLIC_*` |
+| Secrets in client bundle or git | None found |
+| Migrations | `0001`–`0004`, `0006`, `0007` applied (no `0005` was ever created). `supabase/proposed/` is **not applied** and awaits review |
+| Auth redirects | Signed-out visits to app pages go to `/auth/login?next=…`; invitation links keep their key through sign-in |
+| Auth settings | **owner**: Site URL and redirect URLs list the production domain; email confirmation and leaked-password protection as intended; anonymous sign-ins on (the demo needs them), ideally with CAPTCHA |
+| HTTPS | HSTS with preload is served |
+| Security headers | Not set (finding S-1 in `docs/SECURITY_AUDIT.md`); needs approval |
+| Errors | Route error page shows a reference that matches the server log; `global-error.tsx` covers a failing root layout |
+| Logging | `src/server/log.ts`: one JSON line for failed trip and expense actions (error code only) and failed place lookups (status only) |
+| Console | No errors, page errors or unhandled rejections on 13 production views |
+| Performance | See `docs/PERFORMANCE.md`; the globe and land outlines load only when shown |
+| Database reset or destructive migration | None planned; do not run any |
+
+Needs the owner's approval before release: security headers (S-1), invitation
+expiry (S-2, a migration), the coordinates migration in `supabase/proposed/`,
+and the push and deploy themselves.

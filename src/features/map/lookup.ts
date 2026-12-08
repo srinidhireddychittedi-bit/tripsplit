@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { logEvent } from "@/server/log";
 import { parsePlaces, type Place } from "./places";
 
 /**
@@ -26,7 +27,11 @@ async function request(query: string): Promise<Place[]> {
     signal: AbortSignal.timeout(5000),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`Lookup failed: ${response.status}`);
+  if (!response.ok) {
+    // The status only: the place name stays out of the logs.
+    logEvent("place_lookup_failed", { status: response.status });
+    throw new Error(`Lookup failed: ${response.status}`);
+  }
   return parsePlaces(await response.json());
 }
 
@@ -40,7 +45,9 @@ function inTurn(query: string): Promise<Place[]> {
 }
 
 // Shared by all server instances, unlike the map above.
-const remembered = unstable_cache(inTurn, ["place-search"], { revalidate: 60 * 60 * 24 * 30 });
+const remembered = unstable_cache(inTurn, ["place-search"], {
+  revalidate: 60 * 60 * 24 * 30,
+});
 
 /** Best match first; empty when unknown; null when the service did not answer. */
 export function searchPlaces(name: string): Promise<Place[] | null> {
@@ -49,7 +56,12 @@ export function searchPlaces(name: string): Promise<Place[] | null> {
 
   let found = cache.get(query);
   if (!found) {
-    found = remembered(query).catch(() => null);
+    found = remembered(query).catch((error: unknown) => {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        logEvent("place_lookup_failed", { status: "timeout" });
+      }
+      return null;
+    });
     if (cache.size >= 500) cache.clear();
     cache.set(query, found);
     // A failure is not an answer, so ask again next time.

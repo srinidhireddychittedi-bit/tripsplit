@@ -1,5 +1,6 @@
 "use server";
 
+import { logEvent } from "@/server/log";
 import type { ActionState } from "@/components/action-form";
 import { getTrip } from "@/features/trips/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -12,13 +13,19 @@ import { deleteExpenseSchema, expenseSchema } from "./schema";
 const MESSAGES: Record<string, string> = {
   forbidden: "You are not allowed to do that.",
   trip_closed: "This trip is closed.",
-  version_conflict: "Someone else changed this expense. Reload to see the latest, then try again.",
-  ineligible_member: "Only an admin can include someone who was not on the trip then.",
+  version_conflict:
+    "Someone else changed this expense. Reload to see the latest, then try again.",
+  ineligible_member:
+    "Only an admin can include someone who was not on the trip then.",
   not_found: "This expense no longer exists.",
 };
-const message = (code: string) => MESSAGES[code] ?? "Could not save. Please retry.";
+const message = (code: string) =>
+  MESSAGES[code] ?? "Could not save. Please retry.";
 
-export async function saveExpense(_: ActionState, form: FormData): Promise<ActionState> {
+export async function saveExpense(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
   const user = await requireUser();
   const parsed = expenseSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -34,7 +41,9 @@ export async function saveExpense(_: ActionState, form: FormData): Promise<Actio
     currency: trip.currency_code,
     timeZone: trip.timezone,
     participants,
-    exact: Object.fromEntries(participants.map((id) => [id, String(form.get(`amount:${id}`) ?? "")])),
+    exact: Object.fromEntries(
+      participants.map((id) => [id, String(form.get(`amount:${id}`) ?? "")]),
+    ),
     people: trip.trip_members,
     adminId: me.role === "admin" ? me.id : null,
   });
@@ -58,16 +67,24 @@ export async function saveExpense(_: ActionState, form: FormData): Promise<Actio
     p_shares: allocation.shares.map((share) => ({
       member_id: share.memberId,
       share_minor: share.amount,
-      ...(share.overrideApplied && { override_reason: input.reason || undefined }),
+      ...(share.overrideApplied && {
+        override_reason: input.reason || undefined,
+      }),
     })),
   });
-  if (error) return { error: message(error.message) };
+  if (error) {
+    logEvent("expense_action_failed", { code: error.message.slice(0, 60) });
+    return { error: message(error.message) };
+  }
 
   revalidatePath(`/trips/${trip.id}`, "layout");
   redirect(`/trips/${trip.id}/expenses`);
 }
 
-export async function deleteExpense(_: ActionState, form: FormData): Promise<ActionState> {
+export async function deleteExpense(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
   await requireUser();
   const input = deleteExpenseSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return { error: input.error.issues[0].message };
@@ -77,7 +94,10 @@ export async function deleteExpense(_: ActionState, form: FormData): Promise<Act
     p_expense_id: input.data.expenseId,
     p_expected_version: input.data.version,
   });
-  if (error) return { error: message(error.message) };
+  if (error) {
+    logEvent("expense_action_failed", { code: error.message.slice(0, 60) });
+    return { error: message(error.message) };
+  }
 
   revalidatePath(`/trips/${input.data.tripId}`, "layout");
   redirect(`/trips/${input.data.tripId}/expenses`);

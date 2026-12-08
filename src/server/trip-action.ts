@@ -1,6 +1,7 @@
 import type { ActionState } from "@/components/action-form";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth";
+import { logEvent } from "@/server/log";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
@@ -32,5 +33,6 @@ export async function runTripAction<T extends { tripId: string }>({
   // Refresh even after a failure, so a conflict shows the latest data.
   revalidatePath(`/trips/${input.data.tripId}`, "layout");
   revalidatePath("/dashboard");
+  if (error) logEvent("trip_action_failed", { code: error.message.slice(0, 60) });
   return error ? { error: errorMessage(error.message) } : { message: success(data) };
 }
