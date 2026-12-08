@@ -36,7 +36,13 @@ Fill in the two values, then `npm run dev`.
 2. In Vercel, **Add New → Project**, import the repository (framework: Next.js, no overrides).
 3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and
    Preview. They are baked in at build time, so redeploy after changing them.
-4. Deploy. In Supabase **Authentication → URL Configuration** set the Site URL to the Vercel URL.
+4. Deploy. In Supabase **Authentication → URL Configuration** set the Site URL to the Vercel URL,
+   and add `https://<your-domain>/auth/confirm**` to **Redirect URLs** (password reset links
+   land there; a URL not on this list is replaced by the Site URL and the reset fails).
+5. In **Authentication → Emails → Reset password**, set the subject and body from
+   `supabase/templates/recovery.html`. Its link carries a one-time `token_hash` that the app
+   verifies, so it also works when opened on another device. The default template still works,
+   but only in the browser that asked for the reset.
 
 After this, every push to `main` deploys to production. Push only after the checks pass.
 

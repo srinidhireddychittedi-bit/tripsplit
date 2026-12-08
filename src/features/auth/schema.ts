@@ -17,3 +17,20 @@ export const signUpSchema = z.object({
     .min(8, "Use at least 8 characters.")
     .max(72, "Use at most 72 characters."),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.email("Enter a valid email address.").trim(),
+});
+
+export const newPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Use at least 8 characters.")
+      .max(72, "Use at most 72 characters."),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    message: "The two passwords do not match.",
+    path: ["confirm"],
+  });

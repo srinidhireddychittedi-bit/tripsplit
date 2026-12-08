@@ -3,6 +3,7 @@
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type FormState } from "./actions";
 
@@ -47,7 +48,17 @@ export function AuthForm({
         />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="password">Password</Label>
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="password">Password</Label>
+          {!isSignUp && (
+            <Link
+              href="/auth/forgot-password"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:underline"
+            >
+              Forgot password?
+            </Link>
+          )}
+        </div>
         <Input
           id="password"
           name="password"

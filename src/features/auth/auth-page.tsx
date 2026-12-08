@@ -13,9 +13,11 @@ import { DemoButton } from "./demo-button";
 export async function AuthPage({
   mode,
   next: requested,
+  notice,
 }: {
   mode: "sign-in" | "sign-up";
   next?: string | string[];
+  notice?: string;
 }) {
   const path = safeRedirectPath(typeof requested === "string" ? requested : null);
   const next = path === "/" ? "/dashboard" : path;
@@ -43,6 +45,11 @@ export async function AuthPage({
           )}
         </CardHeader>
         <CardContent className="grid gap-4">
+          {notice && (
+            <p role="status" className="rounded-xl bg-primary/10 p-3 text-sm text-primary">
+              {notice}
+            </p>
+          )}
           <AuthForm mode={mode} next={next} />
           <p className="text-center text-sm">
             {isSignUp ? "Already have an account? " : "New to TripSplit? "}
