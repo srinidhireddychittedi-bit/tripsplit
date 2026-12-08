@@ -82,7 +82,8 @@
     --sun: 40 77% 60%; /* #E8B44A */
     --lavender: 240 6% 13%; /* #1E1E22 */
     --destructive: 4 86% 58%; /* #F04438 */
-    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    /* Near-black: white on this red is only 3.8:1. */
+    --destructive-foreground: 0 0% 4%; /* #0A0A0A */
     --border: 240 6% 16%; /* #26262B */
     --input: 240 5% 24%; /* #3A3A40 */
     --ring: 40 77% 60%; /* #E8B44A */

@@ -3,8 +3,19 @@
 Plan a multi-stop group trip, track shared expenses and settle up with as few payments as possible.
 Built for the GDG IIT Patna × Hack2Skill hackathon.
 
-**Live:** https://tripsplit-77jn.vercel.app · **Try it without an account:** open the site and press
-**Explore demo**.
+**Live:** https://tripsplit-77jn.vercel.app · **Repository:** https://github.com/srinidhireddychittedi-bit/tripsplit ·
+**Try it without an account:** open the site and press **Explore demo**.
+
+## For evaluators
+
+| Criterion | Where to look |
+|---|---|
+| Problem statement alignment | [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md): each requirement, its code, its tests and its status |
+| Code quality | [Architecture](docs/ARCHITECTURE.md) · [Technical decisions](docs/TECHNICAL_DECISIONS.md) · CI in `.github/workflows/ci.yml` |
+| Testing | [Testing](docs/TESTING.md): 322 automated tests passing, including 116 on the real database migrations |
+| Security | [Security](docs/SECURITY.md): RLS on every table, writes only through checked database functions |
+| Efficiency | [Technical decisions](docs/TECHNICAL_DECISIONS.md) · [Performance](docs/PERFORMANCE.md) (measured before and after) |
+| Accessibility | [Accessibility](docs/ACCESSIBILITY.md): what is built, measured contrast, and what is not verified |
 
 ## Overview
 
@@ -105,6 +116,21 @@ Browser ──► Next.js App Router (Vercel, Mumbai)
 
 More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Testing
+
+`npm test` runs 323 tests: 322 pass and 1 is skipped (an on-demand benchmark).
+
+- **Financial engine:** exact unit tests plus invariants over thousands of generated inputs, for
+  example shares always summing to the total and settlement matching a brute-force minimum on 600
+  random groups.
+- **Database:** 116 tests apply the real migrations to embedded Postgres and act as different users.
+  They check that outsiders read nothing, that nobody can write tables directly, role limits,
+  late-joiner and early-leaver charging, closing, and payments.
+- **CI:** GitHub Actions runs lint, typecheck, tests and a production build on every push.
+
+There are no browser end-to-end tests in the repository; browser checks were done by script and by hand.
+Details and exact counts: [docs/TESTING.md](docs/TESTING.md).
+
 ## Technology stack
 
 Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 3.4, shadcn/ui, Lucide icons,
@@ -187,6 +213,8 @@ Full schema: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
 - Updates carry an expected version, so two people editing at once get a warning instead of
   overwriting each other. Retrying an expense submission cannot create a duplicate.
 - Only the publishable key is used in the browser. The optional LocationIQ key stays on the server. The service-role key is never used or shipped.
+
+More, including known limitations: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Local setup
 
@@ -287,8 +315,8 @@ Step by step, with a smoke test and release checklist: [docs/DEPLOYMENT.md](docs
   after the page loads (cached on the server). If the service is down, the trip still works and
   stops are listed beside the map.
 - Each person has one membership window per trip; an admin puts a returning person back.
-- Security headers are proposed but not yet applied
-  ([docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)).
+- No security headers (Content-Security-Policy, framing) yet; other limits are listed in
+  [docs/SECURITY.md](docs/SECURITY.md#limitations).
 - The first visit to a page after a quiet spell can take a few seconds while the server starts.
 
 ## Credits
@@ -299,7 +327,10 @@ official Next.js [`with-supabase` example](https://github.com/vercel/next.js/tre
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) ·
-[Business rules](docs/BUSINESS_RULES.md) · [Testing](docs/TESTING_STRATEGY.md) ·
-[Deployment](docs/DEPLOYMENT.md) · [Performance](docs/PERFORMANCE.md) ·
-[QA report](docs/QA_REPORT.md) · [Security audit](docs/SECURITY_AUDIT.md)
+| Topic | Document |
+|---|---|
+| How it is built | [Architecture](docs/ARCHITECTURE.md) · [Technical decisions](docs/TECHNICAL_DECISIONS.md) · [Data model](docs/DATA_MODEL.md) |
+| Rules | [Business rules](docs/BUSINESS_RULES.md) · [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md) |
+| Quality | [Testing](docs/TESTING.md) · [QA report](docs/QA_REPORT.md) · [Accessibility](docs/ACCESSIBILITY.md) |
+| Security | [Security](docs/SECURITY.md) · [Security audit](docs/SECURITY_AUDIT.md) |
+| Running it | [Deployment](docs/DEPLOYMENT.md) · [Performance](docs/PERFORMANCE.md) · [Geocoding](docs/GEOCODING.md) · [Globe](docs/GLOBE.md) |
