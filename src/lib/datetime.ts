@@ -26,7 +26,11 @@ export function toLocalInput(instant: string, timeZone: string) {
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(new Date(instant));
-  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  const part = (type: Intl.DateTimeFormatPartTypes) => {
+    const value = parts.find((p) => p.type === type)?.value;
+    if (value === undefined) throw new RangeError(`Cannot read ${type} of ${instant} in ${timeZone}`);
+    return value;
+  };
   return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
 }
 

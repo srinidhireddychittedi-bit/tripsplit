@@ -190,7 +190,7 @@ async function ask(text: string): Promise<Place[] | null> {
   try {
     if (source === "locationiq") {
       const params = new URLSearchParams({
-        key: process.env.LOCATIONIQ_API_KEY!,
+        key: process.env.LOCATIONIQ_API_KEY ?? "",
         q: query,
         limit: "8",
         "accept-language": "en",

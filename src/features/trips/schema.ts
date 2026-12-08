@@ -8,6 +8,10 @@ const name = (label: string) =>
     .min(1, `Enter ${label}.`)
     .max(120, `Keep ${label} under 120 characters.`);
 
+const endsAfterStart = (trip: { startDate: string; endDate: string }) =>
+  trip.endDate >= trip.startDate;
+const END_BEFORE_START = { message: "The trip cannot end before it starts.", path: ["endDate"] };
+
 export const newTripSchema = z
   .object({
     name: name("a trip name"),
@@ -18,10 +22,7 @@ export const newTripSchema = z
     currency: z.enum(CURRENCIES),
     timeZone: z.enum(TIME_ZONES),
   })
-  .refine((trip) => trip.endDate >= trip.startDate, {
-    message: "The trip cannot end before it starts.",
-    path: ["endDate"],
-  });
+  .refine(endsAfterStart, END_BEFORE_START);
 
 export const tripSettingsSchema = z
   .object({
@@ -31,7 +32,4 @@ export const tripSettingsSchema = z
     startDate: z.iso.date("Pick a start date."),
     endDate: z.iso.date("Pick an end date."),
   })
-  .refine((trip) => trip.endDate >= trip.startDate, {
-    message: "The trip cannot end before it starts.",
-    path: ["endDate"],
-  });
+  .refine(endsAfterStart, END_BEFORE_START);
