@@ -3,10 +3,11 @@
 import type { ActionState } from "@/components/action-form";
 import { rememberPicked } from "@/features/map/picked";
 import { createClient } from "@/lib/supabase/server";
+import { runTripAction } from "@/server/trip-action";
 import { requireUser } from "@/server/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { newTripSchema } from "./schema";
+import { newTripSchema, tripSettingsSchema } from "./schema";
 
 export async function createTrip(_: ActionState, form: FormData): Promise<ActionState> {
   await requireUser("/trips/new");
@@ -36,4 +37,27 @@ export async function createTrip(_: ActionState, form: FormData): Promise<Action
   }
   revalidatePath("/dashboard");
   redirect(`/trips/${data}?welcome=1`);
+}
+
+const SETTINGS_ERRORS: Record<string, string> = {
+  forbidden: "Only an admin can change these.",
+  trip_closed: "This trip is closed.",
+  version_conflict: "Someone else changed the trip first. Check the latest and try again.",
+};
+
+export async function updateTrip(_: ActionState, form: FormData) {
+  return runTripAction({
+    schema: tripSettingsSchema,
+    form,
+    call: (db, i) =>
+      db.rpc("update_trip", {
+        p_trip_id: i.tripId,
+        p_expected_version: i.version,
+        p_name: i.name,
+        p_start_date: i.startDate,
+        p_end_date: i.endDate,
+      }),
+    success: () => "Trip saved.",
+    errorMessage: (code) => SETTINGS_ERRORS[code] ?? "Could not save the trip. Please retry.",
+  });
 }

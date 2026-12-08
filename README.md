@@ -33,12 +33,13 @@ charges each cost only to the people who shared it, and works out the shortest w
   beside the map, never given an invented position.
 - **Maps:** a drawn route map, plus **Watch the journey**, an animated globe that loads only when
   asked for and draws the route stop by stop.
+- **Trip settings:** an admin can change the name and dates.
 - **Members:** invite by link or join code; Admin and Member roles; late joiners and early leavers;
   time corrections need a reason and are recorded.
 - **Expenses:** category, payer and participants; equal or exact split to the paisa; fixed costs
   for chosen people; an admin override, with a reason, to charge someone outside their dates.
 - **Balances and settlement:** paid, consumed and outstanding per person, and a short list of who
-  pays whom.
+  pays whom, shown on Balances and Summary.
 - **Closing a trip:** close it, mark each payment as paid (recorded once, never more than is owed),
   reopen if needed.
 - **Summary:** totals, paid and consumed per person, spending by category and by day.
@@ -46,6 +47,22 @@ charges each cost only to the people who shared it, and works out the shortest w
   with postcards, postmarks and a small monkey companion, and motion that respects reduced-motion
   settings.
 - **Demo:** a private sample trip for each visitor, with no account and no shared password.
+
+## Extra features
+
+Beyond the core requirements:
+
+- **No-account demo:** each visitor gets a private sample trip to try everything on.
+- **Live updates:** an open trip page picks up other people's changes within about 10 seconds.
+- **Edit protection:** saving over someone else's newer change is refused, not silently applied.
+- **Invitation expiry:** links last 1, 7 or 30 days, or until turned off.
+- **Planned arrivals and departures:** an admin can enter a future joining or leaving time, up to
+  the end of the trip.
+- **History:** membership corrections and admin overrides are recorded with who and why.
+- **Place suggestions and maps:** pick places while typing, see the route drawn, and watch it on an
+  animated globe.
+- **Password reset** by email.
+- **Light and dark themes.**
 
 ## Screenshots
 
@@ -114,6 +131,8 @@ globe, Zod, Vitest with PGlite for tests. Hosted on Vercel.
   first members in a fixed order.
 - A person is charged only for expenses from when they joined until they left. An expense with a
   date but no time counts on both the joining and leaving days (trip time zone).
+- Joining time is recorded when someone joins. The creator of a trip that has already started counts
+  from its first day. An admin can correct either time, with a reason.
 - An admin can charge someone outside that window, with a reason, which is recorded.
 - Shares are saved with each expense. Later membership changes never rewrite them.
 - Net balance = paid − consumed, adjusted by payments marked as made. Net balances always sum to zero.
@@ -246,14 +265,15 @@ Step by step, with a smoke test and release checklist: [docs/DEPLOYMENT.md](docs
 
 ## Known limitations
 
-- No live sync: changes by others appear on reload.
-- No password reset (it depends on email delivery).
+- Updates from others arrive by checking every 10 seconds, not instantly.
+- Password reset depends on Supabase email delivery.
+- A person with a recorded departure, even a future one, can view the trip but not change it.
 - No CAPTCHA or automatic cleanup for demo accounts.
 - Payments are only recorded; the app does not move money.
 - Place lookups are not saved, so the map looks each stop up again (cached on the server). If the
   service is down, the trip still works and stops are listed beside the map.
 - Each person has one membership window per trip; an admin puts a returning person back.
-- Security headers and invitation expiry are proposed but not yet applied
+- Security headers are proposed but not yet applied
   ([docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)).
 
 ## Credits

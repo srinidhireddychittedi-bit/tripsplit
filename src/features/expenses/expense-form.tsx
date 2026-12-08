@@ -56,6 +56,10 @@ export function ExpenseForm({
   isAdmin: boolean;
   draft: ExpenseDraft;
 }) {
+  // Fixed when the form opens. The page refreshes itself when anyone changes the
+  // trip; taking the newer version then would overwrite their edit with these
+  // older values, and a new id would let a retry add the expense twice.
+  const [base] = useState({ expenseId, version: draft.version });
   const [date, setDate] = useState(draft.date);
   const [time, setTime] = useState(draft.time);
   const [amount, setAmount] = useState(draft.amount);
@@ -108,10 +112,16 @@ export function ExpenseForm({
   return (
     <ActionForm
       action={saveExpense}
-      hidden={{ tripId, expenseId, version: draft.version }}
-      submitLabel={draft.version === "" ? "Add expense" : "Save changes"}
+      hidden={{ tripId, expenseId: base.expenseId, version: base.version }}
+      submitLabel={base.version === "" ? "Add expense" : "Save changes"}
       pendingLabel="Saving…"
     >
+      {draft.version !== base.version && (
+        <p role="alert" className="rounded-md border border-coral p-3 text-sm">
+          Someone else changed this expense while you had it open. Reload the page to see their
+          version before saving.
+        </p>
+      )}
       <div className="grid gap-1">
         <Label htmlFor="title">What was it for?</Label>
         <Input id="title" name="title" defaultValue={draft.title} maxLength={120} required />

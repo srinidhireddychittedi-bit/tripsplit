@@ -43,7 +43,7 @@ export default async function MembersPage({ params }: { params: Promise<{ tripId
 
       {me?.left_at && (
         <p role="status" className="rounded-md border bg-secondary/40 p-3 text-sm">
-          You left this trip, so it is read only. An admin can add you back.
+          A departure is recorded for you, so this trip is read only. An admin can undo it.
         </p>
       )}
 

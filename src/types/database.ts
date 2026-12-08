@@ -792,6 +792,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_trip: {
+        Args: {
+          p_trip_id: string;
+          p_expected_version: number;
+          p_name: string;
+          p_start_date: string;
+          p_end_date: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

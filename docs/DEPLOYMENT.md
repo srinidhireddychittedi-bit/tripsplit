@@ -86,7 +86,7 @@ Supabase or Vercel dashboard, which the code cannot see.
 | Node version | 24 (`.nvmrc`, `engines`) |
 | Environment variables | Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are read; **owner** to confirm both are set for Production and Preview in Vercel, and that no secret key is set as `NEXT_PUBLIC_*` |
 | Secrets in client bundle or git | None found |
-| Migrations | `0001`–`0004`, `0006`, `0007` applied (no `0005` was ever created). `supabase/proposed/` is **not applied** and awaits review |
+| Migrations | `0001`–`0004`, `0006`, `0007` applied (no `0005` was ever created). `0009` (membership dates, trip settings) is **new: apply it before deploying this code**. `supabase/proposed/` is **not applied** and awaits review |
 | Auth redirects | Signed-out visits to app pages go to `/auth/login?next=…`; invitation links keep their key through sign-in |
 | Auth settings | **owner**: Site URL and redirect URLs list the production domain; email confirmation and leaked-password protection as intended; anonymous sign-ins on (the demo needs them), ideally with CAPTCHA |
 | HTTPS | HSTS with preload is served |
