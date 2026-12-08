@@ -167,7 +167,7 @@ Full schema: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
   People who left keep read-only access. Demo users cannot create trips or use invitations.
 - Updates carry an expected version, so two people editing at once get a warning instead of
   overwriting each other. Retrying an expense submission cannot create a duplicate.
-- Only the publishable key is used in the app. The service-role key is never used or shipped.
+- Only the publishable key is used in the browser. The optional LocationIQ key stays on the server. The service-role key is never used or shipped.
 
 ## Local setup
 
@@ -215,6 +215,7 @@ project.
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable (browser-safe) key |
+| `LOCATIONIQ_API_KEY` | Optional, server only. Place suggestions while typing (LocationIQ free plan: 5,000 requests a day, 2 a second, answers kept up to 48 hours, "Search by LocationIQ.com" link shown). Without it, places are looked up when the field is left. |
 
 Keep real values in `.env.local`, which is not committed. Without them the public pages load but
 sign-in and trips do not work. The place lookup needs no key.

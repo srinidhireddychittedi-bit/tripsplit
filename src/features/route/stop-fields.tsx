@@ -24,11 +24,14 @@ export function StopFields({ id, values }: { id: string; values?: StopValues }) 
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <PlaceField name="name" label="Place" defaultValue={values?.name} required />
-      {field("stayHours", "Stay in hours (optional)", { type: "number", min: 0, step: "any" })}
+      {/* Full width, so an open list of suggestions does not stretch a neighbour. */}
+      <div className="sm:col-span-2">
+        <PlaceField name="name" label="Place" defaultValue={values?.name} required />
+      </div>
       {field("arrival", "Arrive (optional)", { type: "datetime-local" })}
       {field("departure", "Leave (optional)", { type: "datetime-local" })}
-      <div className="sm:col-span-2">{field("notes", "Notes (optional)", { maxLength: 2000 })}</div>
+      {field("stayHours", "Stay in hours (optional)", { type: "number", min: 0, step: "any" })}
+      {field("notes", "Notes (optional)", { maxLength: 2000 })}
     </div>
   );
 }

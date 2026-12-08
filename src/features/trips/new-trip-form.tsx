@@ -34,7 +34,7 @@ export function NewTripForm() {
   return (
     <ActionForm action={createTrip} submitLabel="Create trip" pendingLabel="Creating…">
       <Field name="name" label="Trip name" maxLength={120} placeholder="Rajasthan Trip" />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <PlaceField
           name="origin"
           label="Starting from"

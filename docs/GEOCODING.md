@@ -66,3 +66,18 @@ function, `set_stop_coordinates`, with the same lock, version check and audit
 log as the other route functions. Until it is reviewed and applied, maps look
 chosen names up again (from cache), which is why the picker writes the precise
 name ("Jaipur, Rajasthan") into the field.
+
+## Suggestions while typing (December 2026)
+
+Nominatim's policy forbids autocomplete, so suggestions while typing come from
+LocationIQ's autocomplete API when `LOCATIONIQ_API_KEY` is set (server only).
+
+- Free plan: 5,000 requests a day, 2 a second; free-plan answers may be cached
+  up to 48 hours; a visible "Search by LocationIQ.com" link is required.
+- The browser calls a server action; only the typed text is sent, never the key.
+- 350 ms pause before asking; late answers to older text are ignored; one request
+  per 550 ms per server instance; answers cached 47 hours.
+- Nothing is chosen until the person picks a suggestion or keeps the text as a
+  custom place. Without a key, or when the service fails, the field falls back to
+  the Nominatim lookup when it is left.
+- The map itself still uses Nominatim, as before.
