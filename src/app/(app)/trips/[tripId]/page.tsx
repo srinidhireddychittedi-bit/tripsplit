@@ -1,5 +1,6 @@
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
+import { StampArt } from "@/components/travel/art";
 import { Monkey } from "@/components/travel/monkey";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,8 +65,17 @@ export default async function TripPage({
       </nav>
 
       {welcome && (
-        <div role="status" className="flex items-center gap-4 rounded-2xl bg-sun/40 px-5 py-3">
-          <Monkey hop className="h-20" />
+        <div
+          role="status"
+          className="celebrate relative flex items-center gap-4 overflow-hidden rounded-2xl border border-sun/60 bg-accent px-5 py-3"
+        >
+          <span aria-hidden className="confetti">
+            {Array.from({ length: 12 }, (_, i) => (
+              <i key={i} style={{ "--i": i } as React.CSSProperties} />
+            ))}
+          </span>
+          <StampArt label="Trip created" className="stamp-in h-20 shrink-0" />
+          <Monkey hop className="h-16 shrink-0" />
           <p className="text-sm">
             <span className="block text-base font-semibold text-primary">Your trip is ready!</span>
             Invite your friends with the button above, then add your stops below.

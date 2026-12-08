@@ -41,7 +41,15 @@ export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon
         <path d="M0-11 3 0H-3Z" fill="var(--art-trail)" />
         <path d="M0 11-3 0H3Z" fill="var(--art-mount-2)" />
       </g>
-      <path d={route} fill="none" stroke="var(--art-route-glow)" strokeWidth="8" strokeLinecap="round" />
+      <path
+        d={route}
+        pathLength={1}
+        fill="none"
+        stroke="var(--art-route-glow)"
+        strokeWidth="8"
+        strokeLinecap="round"
+        className="draw-in"
+      />
       <path
         d={route}
         fill="none"
@@ -49,7 +57,7 @@ export function RouteSketch({ stops }: { stops: { name: string; lat: number; lon
         strokeWidth="2.2"
         strokeDasharray="1.5 6"
         strokeLinecap="round"
-        className="art-march"
+        className="art-march fade-late"
       />
       {pins.map((pin, i) => (
         <g key={i}>

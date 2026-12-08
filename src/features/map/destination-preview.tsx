@@ -1,96 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { locatePlace } from "./actions";
 import { LazyGlobe } from "./lazy-globe";
 import { MapCredit } from "./map-credit";
-import { preciseName, type Place } from "./places";
-
-type Found = { name: string; matches: Place[] | null };
-
-function useLookup(name: string) {
-  const [found, setFound] = useState<Found | null>(null);
-  useEffect(() => {
-    if (name.length < 2) return;
-    let current = true;
-    locatePlace(name)
-      .catch(() => null)
-      .then((matches) => current && setFound({ name, matches }));
-    return () => {
-      current = false;
-    };
-  }, [name]);
-  return {
-    loading: name.length >= 2 && found?.name !== name,
-    matches: found?.name === name ? found.matches : null,
-    asked: name.length >= 2 && found?.name === name,
-  };
-}
+import type { Place } from "./places";
 
 /**
- * Shows the places typed into the new-trip form. `onPick` rewrites a field when
- * a name matched more than one region, so the app never settles it silently.
+ * The places chosen in the new-trip form, on the globe. Only places the person
+ * picked from the lookup are drawn; a typed name alone never gets coordinates.
  */
 export function DestinationPreview({
   origin,
   destination,
-  onPick,
 }: {
-  origin: string;
-  destination: string;
-  onPick: (field: "origin" | "destination", name: string) => void;
+  origin: Place | null;
+  destination: Place | null;
 }) {
-  const from = useLookup(origin);
-  const to = useLookup(destination);
-  const fields = [
-    ["origin", origin, from],
-    ["destination", destination, to],
-  ] as const;
-  const stops = fields.flatMap(([, , result]) => (result.matches?.[0] ? [result.matches[0]] : []));
-
-  if (origin.length < 2 && destination.length < 2) return null;
+  const stops = [origin, destination].filter((p): p is Place => p !== null);
+  if (!stops.length) return null;
 
   return (
-    <div
-      aria-live="polite"
-      className="grid gap-2 rounded-2xl bg-sky/40 p-3 motion-safe:animate-in motion-safe:fade-in"
-    >
-      {stops.length > 0 && <LazyGlobe stops={stops} />}
-      {(from.loading || to.loading) && (
-        <p className="text-center text-sm text-muted-foreground">Looking up the map…</p>
+    <div className="grid gap-2 rounded-2xl bg-sky/40 p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
+      <LazyGlobe stops={stops} />
+      {stops.length === 1 && (
+        <p className="text-center text-xs text-muted-foreground">
+          Choose the other end of the trip to see the route.
+        </p>
       )}
-      {fields.map(([field, name, result]) => {
-        if (!result.asked) return null;
-        const [best, ...others] = result.matches ?? [];
-        return (
-          <p key={field} className="text-center text-xs">
-            {best ? (
-              <>
-                <span className="font-semibold">{best.name}</span>
-                {best.region && `, ${best.region}`}
-                {others.length > 0 && <span className="text-muted-foreground"> · or </span>}
-                {others.slice(0, 2).map((place) => (
-                  <button
-                    key={place.region}
-                    type="button"
-                    onClick={() => onPick(field, preciseName(place))}
-                    className="mx-0.5 rounded-full border bg-card px-2 py-0.5 underline-offset-2 hover:underline"
-                  >
-                    {preciseName(place)}
-                  </button>
-                ))}
-              </>
-            ) : (
-              <span className="text-muted-foreground">
-                {result.matches
-                  ? `We could not find “${name}” on the map. You can still use it.`
-                  : "The map is not answering. You can still create the trip."}
-              </span>
-            )}
-          </p>
-        );
-      })}
-      {stops.length > 0 && <MapCredit />}
+      <MapCredit />
     </div>
   );
 }

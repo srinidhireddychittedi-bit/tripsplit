@@ -1,6 +1,7 @@
 import { Logo } from "@/components/logo";
 import { PageContainer } from "@/components/page-container";
 import { SetupNotice } from "@/components/setup-notice";
+import { BusArt, MapArt, PlaneArt, TrainArt } from "@/components/travel/art";
 import { Horizon } from "@/components/travel/horizon";
 import { Monkey } from "@/components/travel/monkey";
 import { Postmark } from "@/components/travel/postmark";
@@ -84,11 +85,14 @@ export default function Home() {
         </div>
 
         <section aria-labelledby="how" className="grid gap-8">
-          <div className="grid gap-1">
-            <p className="eyebrow">The itinerary</p>
-            <h2 id="how" className="text-4xl text-primary">
-              From first pin to last payment
-            </h2>
+          <div className="flex items-end justify-between gap-4">
+            <div className="grid gap-1">
+              <p className="eyebrow">The itinerary</p>
+              <h2 id="how" className="text-4xl text-primary">
+                From first pin to last payment
+              </h2>
+            </div>
+            <MapArt className="hidden h-24 shrink-0 sm:block" />
           </div>
           <ol className="grid gap-8 sm:grid-cols-4 sm:gap-5">
             {STEPS.map(({ title, text }, i) => (
@@ -104,6 +108,11 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <div className="flex items-end justify-center gap-6 sm:justify-between" aria-hidden>
+            <BusArt className="h-16 sm:h-20" />
+            <PlaneArt className="hidden h-24 sm:block" />
+            <TrainArt className="h-16 sm:h-20" />
+          </div>
         </section>
 
         <section className="grid items-center gap-8 lg:grid-cols-2">

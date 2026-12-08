@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
-import { Monkey } from "@/components/travel/monkey";
+import { LuggageArt } from "@/components/travel/art";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,8 +37,10 @@ export default async function ExpensesPage({ params }: { params: Promise<{ tripI
       />
       {expenses.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card p-10 text-center">
-          <Monkey hop />
-          <p className="text-sm text-muted-foreground">No expenses yet.</p>
+          <LuggageArt />
+          <p className="text-sm text-muted-foreground">
+            No expenses yet. Add the first one and everyone&apos;s share is worked out for you.
+          </p>
         </div>
       ) : (
         <ul className="grid gap-3">

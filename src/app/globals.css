@@ -52,6 +52,7 @@
     --art-contour: #E7D5AE;
     --art-route-glow: rgba(232, 180, 74, 0.45);
     --art-star: transparent;
+    --art-cloud: #FFFFFF;
     --chart-1: #1C1A17;
     --chart-2: #B8862B;
     --radius: 0.875rem;
@@ -104,6 +105,7 @@
     --art-contour: #2A2620;
     --art-route-glow: rgba(232, 180, 74, 0.3);
     --art-star: #FFF3D6;
+    --art-cloud: #2A2A30;
     --chart-1: #F5F1E8;
     --chart-2: #E8B44A;
   }
@@ -205,6 +207,30 @@
   .art-bob {
     animation: bob 3s ease-in-out infinite;
   }
+  .art-cloud {
+    animation: bob 7s ease-in-out infinite;
+  }
+  .art-cloud-slow {
+    animation-duration: 10s;
+    animation-direction: reverse;
+  }
+  .art-rumble {
+    animation: rumble 0.9s ease-in-out infinite;
+  }
+  .art-swing {
+    animation: swing 3.6s ease-in-out infinite;
+  }
+  .art-puff {
+    animation: puff 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art-puff-2 {
+    animation-delay: 0.4s;
+  }
+  .art-puff-3 {
+    animation-delay: 0.8s;
+  }
   .rise {
     animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
@@ -242,6 +268,100 @@
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(3px); }
 }
+/* Micro-interactions: short, calm, never in the way. */
+.stop-item {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.stop-item:has(button:disabled) {
+  opacity: 0.45;
+}
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    hsl(var(--card) / 0.7) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-position: 120% 0;
+}
+.confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.confetti i {
+  position: absolute;
+  top: -8px;
+  left: calc(8% + var(--i) * 7.5%);
+  width: 6px;
+  height: 9px;
+  border-radius: 2px;
+  opacity: 0;
+  background: hsl(var(--sun));
+}
+.confetti i:nth-child(3n) {
+  background: hsl(var(--coral));
+}
+.confetti i:nth-child(4n) {
+  background: hsl(var(--foreground) / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-in {
+    animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .shimmer {
+    animation: shimmer 1.4s linear infinite;
+  }
+  .draw-in {
+    stroke-dasharray: 1;
+    animation: draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .fade-late {
+    animation: march 1.6s linear infinite, fade 0.5s ease 1.1s both;
+  }
+  .stamp-in {
+    animation: stamp 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both;
+  }
+  .confetti i {
+    animation: confetti 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--i) * 60ms) 1 both;
+  }
+}
+@keyframes shimmer {
+  to { background-position: -80% 0; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+  to { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+@keyframes confetti {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(110px) rotate(320deg); }
+}
+
+@keyframes rumble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes puff {
+  0% { opacity: 0; transform: scale(0.6) translate(0, 4px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.3) translate(4px, -6px); }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }

@@ -45,7 +45,7 @@ export function RouteCard({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             ].filter(Boolean);
 
             return (
-              <li key={stop.id} className="relative pl-10">
+              <li key={stop.id} className="stop-item relative pl-10 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300">
                 <span
                   aria-hidden
                   className="absolute left-0 top-0 grid size-7 place-items-center rounded-full border-2 border-coral bg-card text-xs font-semibold text-coral"

@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PlaceField } from "@/features/map/place-field";
 
 export type StopValues = {
   name: string;
@@ -23,7 +24,7 @@ export function StopFields({ id, values }: { id: string; values?: StopValues }) 
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {field("name", "Place", { required: true, maxLength: 120 })}
+      <PlaceField name="name" label="Place" defaultValue={values?.name} required />
       {field("stayHours", "Stay in hours (optional)", { type: "number", min: 0, step: "any" })}
       {field("arrival", "Arrive (optional)", { type: "datetime-local" })}
       {field("departure", "Leave (optional)", { type: "datetime-local" })}

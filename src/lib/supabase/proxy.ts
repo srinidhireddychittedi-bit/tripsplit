@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const isPublic = (pathname: string) =>
-  pathname === "/" || pathname.startsWith("/auth/");
+  pathname === "/" || pathname === "/illustrations" || pathname.startsWith("/auth/");
 
 /** Sends a signed-out visitor to login, remembering where they were going. */
 function toLogin(request: NextRequest) {

@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import { PageContainer } from "@/components/page-container";
 import { Horizon } from "@/components/travel/horizon";
+import { PlaneArt } from "@/components/travel/art";
 import { Monkey } from "@/components/travel/monkey";
 import { Button } from "@/components/ui/button";
 import { listMyTrips } from "@/features/trips/queries";
@@ -31,7 +32,10 @@ export default async function DashboardPage() {
       />
       {trips.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card p-10 text-center">
-          <Monkey hop />
+          <div className="flex items-end">
+            <PlaneArt className="h-24" />
+            <Monkey hop className="-ml-6 h-24" />
+          </div>
           <h2 className="text-primary">No trips yet</h2>
           <p className="max-w-xs text-sm text-muted-foreground">
             Create a trip and invite your friends, or join theirs with a code.

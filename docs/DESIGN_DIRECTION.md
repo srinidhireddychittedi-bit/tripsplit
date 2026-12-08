@@ -1,32 +1,39 @@
 # TripSplit design direction
 
-**Status:** second version built on 8 December 2026. The sections below record the original wish;
-"Current design system" says what was built and replaces them where they differ.
+**Status:** third version built on 8 December 2026. The sections below record the original wish;
+"Current design system" says what was built and replaces them where they differ (the original
+pastel brief became ivory and gold by day, black and gold by night, chosen by the owner from
+fourteen palettes shown on the real pages).
 
 ## Current design system
 
-Palette "golden hour": a morning sky fading into sand, ocean teal and a sunset accent. Chosen over
-"tropical lagoon" and "desert dusk" for feeling most like setting off on a trip.
+Two themes from one set of tokens in `src/app/globals.css`. The site follows the device setting;
+the sun and moon button in the header overrides it and is remembered. A script in `<head>` sets
+the theme before first paint, so there is no flash.
 
-| Token | Value | Use |
-|---|---|---|
-| Sand | `#FBF1DF` | page, under a sky-blue fade at the top |
-| Card | `#FFFAF1` | cards |
-| Deep sea ink | `#123F4A` | text (10.2:1 on sand) |
-| Ocean teal | `#0E5E6F` | primary buttons, mountains (white text 7.4:1) |
-| Sunset | `#B23D18` | accent text, routes, pins (5.2:1 on sand) |
-| Sunset glow | `#F0784F` | arrows, route glow, light tints only |
-| Sun | `#F4B544` | sun, stamp, highlights |
-| Sky | `#A9D8E4` | sky, sea, tints |
-| Dune | `#E9C98F` | land, hills |
+| Token | Light: ivory and gold | Dark: obsidian and gold | Use |
+|---|---|---|---|
+| Background | `#FBF8F1` | `#000000` | page |
+| Card | `#FFFFFF` | `#121214` | cards |
+| Foreground | `#1C1A17` (16.4:1) | `#FFFFFF` (21:1) | text, headings |
+| Muted text | `#5E584D` (7.1:1 on card) | `#B4B4BB` (9.1:1 on card) | secondary text |
+| Primary | `#1C1A17`, white text | `#E8B44A`, black text (10.4:1) | buttons |
+| Gold text (`coral`) | `#8E6210` (5.1:1) | `#F0C064` (12.4:1) | accent text, eyebrows, pins |
+| Sun | `#E8B44A` | `#E8B44A` | sun, stamp, highlights |
+| Chart | ink `#1C1A17`, gold `#B8862B` | white `#F5F1E8`, gold `#E8B44A` | summary bars; checked for colour-vision separation |
+
+Illustrations use `--art-*` variables (sky, sun, mountains, dunes, trail, paper, ink, stars,
+clouds), so every SVG switches with the theme; stars appear only at night. The canvas globe and
+map read the same palette from `src/features/map/art-theme.ts` and repaint when it changes.
 
 - Two fonts: Playfair Display (headings, 500 and 600, with italics) and Inter (interface and all
   money). Chosen by comparing six pairings on the same page; both draw the ₹ sign themselves.
-- Travel pieces, each with a job: postcard (route preview), postmark (trip start date), ticket (a
-  payment), trail (order of steps), horizon (foot of home, dashboard and sign-in), vignette (trip card).
-- The monkey appears on the home stamp, empty states, "trip ready" and not-found. It hops three
-  times, then rests.
-- No fixed or blurred background art, no looping decoration.
+- The illustration set lives in `src/components/travel/` and is shown, with where each piece is
+  used, at `/illustrations`: companion (monkey), plane through clouds, bus, train, suitcase with
+  passport and tag, destination stamp, postmark, folded map, trip card scenes, horizon.
+- Motion is slow and small (clouds drift, the tag swings, the train puffs, the route draws in),
+  CSS only, and stops entirely under reduced motion. Pages rise in over 0.4 s; buttons lift on
+  hover and press on tap; a new trip gets a stamp and a short burst of confetti.
 
 ## The idea: a dreamy, Pinterest-inspired travel experience
 
