@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/features/trips/live-refresh";
 import { TripTabs } from "@/features/trips/trip-tabs";
 
 export default async function TripLayout({
@@ -11,6 +12,7 @@ export default async function TripLayout({
   return (
     <>
       <TripTabs tripId={tripId} />
+      <LiveRefresh tripId={tripId} />
       {children}
     </>
   );
