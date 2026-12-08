@@ -102,7 +102,7 @@ npm test
 ## Security and demo access
 
 Row Level Security hides each trip from non-members, and all changes go through database functions
-that check the caller. "Try the demo" gives each visitor a throwaway account and a private sample
+that check the caller. "Explore demo" gives each visitor a throwaway account and a private sample
 trip, so no demo password exists.
 
 ## Known limitations

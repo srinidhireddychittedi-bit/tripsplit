@@ -12,7 +12,7 @@ export function DemoButton(props: Omit<ButtonProps, "type">) {
   return (
     <form action={action} className="grid gap-2">
       <SubmitButton pendingLabel="Packing the demo…" {...props}>
-        <Compass aria-hidden /> Try the demo
+        <Compass aria-hidden /> Explore demo
       </SubmitButton>
       {state.error && (
         <p role="alert" className="text-sm text-destructive">

@@ -17,7 +17,7 @@ Server functions run in `bom1` (`vercel.json`), next to the database.
 3. **Authentication → Sign In / Providers**
    - Turn **Confirm email** off. The built-in mailer allows only about 2 emails an hour, so
      evaluators could not complete sign-up.
-   - Turn **Allow anonymous sign-ins** on (used by "Try the demo").
+   - Turn **Allow anonymous sign-ins** on (used by "Explore demo").
    - Set the minimum password length to 8, matching the app.
 4. **Project Settings → API**: copy the Project URL and the **publishable** key. Never use the
    secret or service-role key; the app does not need it.
@@ -45,7 +45,7 @@ After this, every push to `main` deploys to production. Push only after the chec
 - [ ] Landing page loads, with no "no Supabase settings" notice
 - [ ] Register, land on the dashboard, reload (still signed in), sign out
 - [ ] Sign in again
-- [ ] Private window: **Try the demo** shows the Rajasthan Trip
+- [ ] Private window: **Explore demo** shows the Rajasthan Trip
 - [ ] `/dashboard` while signed out redirects to login
 - [ ] A `/join/...` link survives login or registration
 - [ ] Create a trip, invite a second account, change its role, correct a time, leave

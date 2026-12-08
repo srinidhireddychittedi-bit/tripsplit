@@ -98,7 +98,7 @@ Unit tests sit next to the code (`split.test.ts`).
 
 ## Demo access
 
-"Try the demo" creates an **anonymous** Supabase user and a private copy of the brief's sample trip.
+"Explore demo" creates an **anonymous** Supabase user and a private copy of the brief's sample trip.
 There is no shared account and no password to leak. Anonymous users cannot create trips, create or
 use invitations, so they can never reach or administer a real user's trip.
 
