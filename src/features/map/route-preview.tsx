@@ -9,8 +9,20 @@ import { RouteSketch } from "./route-sketch";
 
 type Stop = { name: string; mode: string | null };
 
+/**
+ * How long the map waits for the lookup service. New names are looked up one a
+ * second (the service's limit), so a long new route takes a few seconds; past
+ * this the map draws what it has and the rest show on the next visit.
+ */
+const MAP_WAIT_MS = 8000;
+
 async function Preview({ route }: { route: Stop[] }) {
-  const found = await Promise.all(route.map((stop) => searchPlaces(stop.name)));
+  const deadline = new Promise<null>((done) =>
+    setTimeout(() => done(null), MAP_WAIT_MS),
+  );
+  const found = await Promise.all(
+    route.map((stop) => Promise.race([searchPlaces(stop.name), deadline])),
+  );
   const located = route.map((stop, i) => ({
     stop,
     i,
@@ -56,8 +68,9 @@ async function Preview({ route }: { route: Stop[] }) {
         </>
       ) : (
         <p className="text-center text-sm text-muted-foreground">
-          None of these stops is on the map yet, so there is nothing to draw.
-          The itinerary below has them all.
+          {found.every((places) => places === null)
+            ? "The map service is not answering right now. Your itinerary is unaffected; the map will appear on a later visit."
+            : "None of these stops is on the map yet, so there is nothing to draw. The itinerary below has them all."}
         </p>
       )}
       {unmapped.length > 0 && (
@@ -107,7 +120,7 @@ function Unmapped({
               <span className="font-medium">{stop.name}</span>
               <span className="block text-xs text-muted-foreground">
                 {failed[i] === null
-                  ? "Map lookup unavailable right now"
+                  ? "Map lookup slow or unavailable; try again shortly"
                   : "Custom place"}{" "}
                 · {where(i)}
               </span>

@@ -70,3 +70,23 @@ describe("seeded", () => {
     }
   });
 });
+
+describe("sketchLayout with close and far places", () => {
+  it("gives every marker its own spot", async () => {
+    const { sketchLayout } = await import("./sketch-layout");
+    const stops = [
+      { name: "Delhi", lat: 28.63, lon: 77.22 },
+      { name: "Jaipur", lat: 26.92, lon: 75.82 },
+      { name: "Ajmer", lat: 26.47, lon: 74.64 },
+      { name: "Hyderabad", lat: 17.39, lon: 78.49 },
+      { name: "Pushkar", lat: 26.49, lon: 74.56 },
+      { name: "Udaipur", lat: 24.58, lon: 73.69 },
+      { name: "London", lat: 51.51, lon: -0.13 },
+    ];
+    const pins = sketchLayout(stops);
+    expect(pins).toHaveLength(7);
+    for (let i = 0; i < pins.length; i++)
+      for (let j = i + 1; j < pins.length; j++)
+        expect(Math.hypot(pins[i].headX - pins[j].headX, pins[i].headY - pins[j].headY)).toBeGreaterThanOrEqual(20);
+  });
+});

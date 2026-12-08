@@ -12,7 +12,19 @@ export type SketchPin = {
   label: { x: number; y: number; width: number; text: string } | null;
 };
 
-const LEANS = [[0, -18], [-18, -9], [18, -9], [-18, 12], [18, 12], [0, 20]];
+/**
+ * Where a marker may sit relative to its place: just above first, then around
+ * it, then further out on a longer stem, so close places never stack up.
+ */
+const LEANS = [
+  [0, -18], [-18, -9], [18, -9], [-18, 12], [18, 12], [0, 20],
+  ...[34, 50].flatMap((r) =>
+    Array.from({ length: 12 }, (_, k) => {
+      const a = ((k * 30 - 90) * Math.PI) / 180;
+      return [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))];
+    }),
+  ),
+];
 
 type Box = [number, number, number, number];
 const overlaps = ([ax, ay, aw, ah]: Box, [bx, by, bw, bh]: Box) =>
@@ -48,7 +60,12 @@ export function sketchLayout(stops: { name: string; lat: number; lon: number }[]
   const pins = places.map(({ x, y }) => {
     const [headX, headY] =
       LEANS.map(([dx, dy]) => [x + dx, y + dy]).find(
-        ([hx, hy]) => !taken.some((box) => overlaps([hx - 10, hy - 10, 20, 20], box)),
+        ([hx, hy]) =>
+          hx > 10 &&
+          hx < SKETCH.width - 10 &&
+          hy > 10 &&
+          hy < SKETCH.height - 10 &&
+          !taken.some((box) => overlaps([hx - 10, hy - 10, 20, 20], box)),
       ) ?? [x, y - 18];
     taken.push([headX - 10, headY - 10, 20, 20]);
     return { x, y, headX, headY, label: null as SketchPin["label"] };
@@ -69,6 +86,10 @@ export function sketchLayout(stops: { name: string; lat: number; lon: number }[]
       [headX - w / 2, headY + 22],
       [headX - w / 2, headY - 50],
       [headX - w / 2, headY + 42],
+      [headX + 13, headY - 29],
+      [headX + 13, headY + 11],
+      [headX - w - 13, headY - 29],
+      [headX - w - 13, headY + 11],
     ].find(
       ([bx, by]) =>
         bx > 2 &&

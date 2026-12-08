@@ -49,6 +49,7 @@ const overlaps = ([ax, ay, aw, ah]: Box, [bx, by, bw, bh]: Box) =>
   ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
 
 /** Where a pin's head may sit relative to its place, in order of preference. */
+// Close stops lean apart, then further out on a longer stem, never stacking.
 const PIN_LEANS = [
   [0, -20],
   [-19, -11],
@@ -56,6 +57,12 @@ const PIN_LEANS = [
   [-19, 12],
   [19, 12],
   [0, 21],
+  ...[36, 52].flatMap((r) =>
+    Array.from({ length: 12 }, (_, k) => {
+      const a = ((k * 30 - 90) * Math.PI) / 180;
+      return [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))];
+    }),
+  ),
 ];
 
 type Land = GeoJSON.FeatureCollection | GeoJSON.Feature;
@@ -476,6 +483,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           [x - width / 2, y + 22, width, 20],
           [x - width + 6, y - 32, width, 20],
           [x - 6, y - 32, width, 20],
+          [x + 13, y - 30, width, 20],
+          [x + 13, y + 10, width, 20],
+          [x - width - 13, y - 30, width, 20],
+          [x - width - 13, y + 10, width, 20],
         ];
         const box = spots.find(
           (spot) =>
