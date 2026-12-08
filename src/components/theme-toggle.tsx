@@ -1,7 +1,6 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect } from "react";
 
 const apply = (dark: boolean) => {
   const root = document.documentElement;
@@ -9,17 +8,8 @@ const apply = (dark: boolean) => {
   root.style.colorScheme = dark ? "dark" : "light";
 };
 
-/** Light or dark. Follows the device until someone chooses. */
+/** Light unless someone has chosen dark; the choice is remembered. */
 export function ThemeToggle() {
-  useEffect(() => {
-    const query = matchMedia("(prefers-color-scheme: dark)");
-    const follow = (event: MediaQueryListEvent) => {
-      if (!localStorage.getItem("theme")) apply(event.matches);
-    };
-    query.addEventListener("change", follow);
-    return () => query.removeEventListener("change", follow);
-  }, []);
-
   const toggle = () => {
     const dark = !document.documentElement.classList.contains("dark");
     apply(dark);

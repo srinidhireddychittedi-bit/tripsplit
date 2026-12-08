@@ -8,15 +8,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBF8F1" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  // Light is the default whatever the device prefers.
+  themeColor: "#FBF8F1",
 };
 
 // Runs before the first paint so the page never flashes the other theme.
 // A choice made with the toggle wins; otherwise the device setting does.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,e=document.documentElement;e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme"),d=t==="dark",e=document.documentElement;e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}`;
 
 // Two families only. next/font serves them from this site and sizes a
 // fallback to match, so text shows at once without jumping.
