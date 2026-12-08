@@ -53,6 +53,7 @@
     --art-route-glow: rgba(232, 180, 74, 0.45);
     --art-star: transparent;
     --art-cloud: #FFFFFF;
+    --art-passport: #7A5712;
     --chart-1: #1C1A17;
     --chart-2: #B8862B;
     --radius: 0.875rem;
@@ -106,6 +107,7 @@
     --art-route-glow: rgba(232, 180, 74, 0.3);
     --art-star: #FFF3D6;
     --art-cloud: #2A2A30;
+    --art-passport: #3A2E1C;
     --chart-1: #F5F1E8;
     --chart-2: #E8B44A;
   }

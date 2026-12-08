@@ -300,7 +300,7 @@ export function LuggageArt({ className }: ArtProps) {
         </g>
       </g>
       <g transform="translate(4 70) rotate(-10)">
-        <rect width="30" height="40" rx="4" fill="var(--art-trail)" {...line} />
+        <rect width="30" height="40" rx="4" fill="var(--art-passport)" {...line} />
         <circle
           cx="15"
           cy="16"
@@ -343,7 +343,7 @@ export function StampArt({
       className={cn("h-28 w-auto", className)}
     >
       <rect x="2" y="2" width="96" height="108" fill="var(--art-paper)" />
-      <g fill="hsl(var(--card))">
+      <g fill="var(--stamp-hole, hsl(var(--card)))">
         {holes.map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r="3" />
         ))}

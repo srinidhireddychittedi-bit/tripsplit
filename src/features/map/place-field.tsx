@@ -137,7 +137,7 @@ export function PlaceField({
         {custom && (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <PenLine className="size-3 text-coral" aria-hidden />
-            Custom place: saved as typed and listed beside the map.
+            Kept as typed. If the map does not know it, it is listed beside the map.
           </p>
         )}
         {lookup.state === "found" && lookup.places.length > 0 && (

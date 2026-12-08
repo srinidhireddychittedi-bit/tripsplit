@@ -67,7 +67,7 @@ export default async function TripPage({
       {welcome && (
         <div
           role="status"
-          className="celebrate relative flex items-center gap-4 overflow-hidden rounded-2xl border border-sun/60 bg-accent px-5 py-3"
+          className="celebrate relative flex items-center gap-4 overflow-hidden rounded-2xl border border-sun/60 bg-accent px-5 py-3 [--stamp-hole:hsl(var(--accent))]"
         >
           <span aria-hidden className="confetti">
             {Array.from({ length: 12 }, (_, i) => (
