@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { routeCenter, routeZoom, seeded, type LonLat } from "./geometry";
+import { currentArt, NIGHT } from "./art-theme";
 import { drawCompass, drawScenery, drawVehicle, type SceneryKind } from "./scenery";
 
 export type GlobeStop = {
@@ -100,6 +101,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     let drag = 0;
     let dragFrom: number | null = null;
     let cancelled = false;
+    let art = currentArt();
 
     const screen = (p: LonLat, view: LonLat) =>
       geoDistance(p, view) < Math.PI / 2 ? projection(p) : null;
@@ -186,9 +188,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     const paintGround = (t: number, view: LonLat, open: number, shape: Land | null) => {
       const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
       // Deep lagoon on the globe; a lighter sea on the close-up map.
-      ocean.addColorStop(0, "#D6F2F5");
-      ocean.addColorStop(0.55, "#86CDD9");
-      ocean.addColorStop(1, open > 0.5 ? "#6DBBCA" : "#2B8599");
+      ocean.addColorStop(0, art.oceanCore);
+      ocean.addColorStop(0.55, art.oceanMid);
+      ocean.addColorStop(1, open > 0.5 ? art.oceanEdgeMap : art.oceanEdgeGlobe);
       ctx.fillStyle = ocean;
       ctx.fillRect(0, 0, size, size);
 
@@ -196,25 +198,25 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.beginPath();
         path(shape);
         // A pale shore around every coast.
-        ctx.strokeStyle = "rgba(255,250,235,0.9)";
+        ctx.strokeStyle = art.shore;
         ctx.lineWidth = 7 * open;
         if (open > 0) ctx.stroke();
-        ctx.fillStyle = open > 0.5 ? "#F6E4B8" : "#F3D9A0";
+        ctx.fillStyle = open > 0.5 ? art.landMap : art.landGlobe;
         ctx.fill();
-        ctx.strokeStyle = "#D29F5A";
+        ctx.strokeStyle = art.coast;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
       ctx.beginPath();
       path(graticule);
-      ctx.strokeStyle = `rgba(255,255,255,${0.65 * (1 - open)})`;
+      ctx.strokeStyle = `rgba(${art.grid},${art.gridAlpha * (1 - open)})`;
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
       scenery.forEach(({ kind, at, size: scaleBy }, i) => {
         const p = screen(at, view);
         const grow = ease((t - SPIN_MS - ZOOM_MS * 0.6 - i * 14) / 450);
-        if (p) drawScenery(ctx, kind, p[0], p[1], grow * scaleBy);
+        if (p) drawScenery(ctx, kind, p[0], p[1], grow * scaleBy, art);
       });
     };
 
@@ -254,9 +256,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       if (globe > 0) {
         const c = size / 2;
         const halo = ctx.createRadialGradient(c, c, round * 0.96, c, c, Math.min(c, round * 1.16));
-        halo.addColorStop(0, `rgba(244,181,68,${0.55 * globe})`);
-        halo.addColorStop(0.45, `rgba(240,120,79,${0.2 * globe})`);
-        halo.addColorStop(1, "rgba(240,120,79,0)");
+        halo.addColorStop(0, `rgba(${art.halo},${0.55 * globe})`);
+        halo.addColorStop(0.45, `rgba(${art.haloOuter},${0.2 * globe})`);
+        halo.addColorStop(1, `rgba(${art.haloOuter},0)`);
         ctx.fillStyle = halo;
         ctx.fillRect(0, 0, size, size);
         for (let i = 0; i < 9; i++) {
@@ -266,7 +268,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           const x = c + Math.cos(angle) * reach;
           const y = c + Math.sin(angle) * reach;
           if (x < 4 || y < 4 || x > size - 4 || y > size - 4) continue;
-          ctx.fillStyle = `rgba(255,236,190,${(0.35 + 0.6 * glow) * globe})`;
+          ctx.fillStyle = `rgba(${art.twinkle},${(0.35 + 0.6 * glow) * globe})`;
           ctx.beginPath();
           ctx.arc(x, y, 1 + 1.3 * glow, 0, 2 * Math.PI);
           ctx.fill();
@@ -277,7 +279,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
 
       // Once nothing under the route moves, paint it once and reuse it.
       const settled = t > legsStart + 1800;
-      const cacheKey = `${size}:${drag}:${land ? 1 : 0}`;
+      const cacheKey = `${size}:${drag}:${land ? 1 : 0}:${art === NIGHT ? 1 : 0}`;
       if (settled && baseKey === cacheKey) {
         ctx.drawImage(base, 0, 0, size, size);
       } else {
@@ -294,10 +296,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       if (globe > 0) {
         const c = size / 2;
         const light = ctx.createRadialGradient(c - round * 0.38, c - round * 0.42, 0, c, c, round);
-        light.addColorStop(0, `rgba(255,250,235,${0.42 * globe})`);
-        light.addColorStop(0.42, "rgba(255,250,235,0)");
-        light.addColorStop(0.78, "rgba(18,63,74,0)");
-        light.addColorStop(1, `rgba(18,63,74,${0.32 * globe})`);
+        light.addColorStop(0, `rgba(${art.shine},${0.42 * globe})`);
+        light.addColorStop(0.42, `rgba(${art.shine},0)`);
+        light.addColorStop(0.78, `rgba(${art.shade},0)`);
+        light.addColorStop(1, `rgba(${art.shade},${0.4 * globe})`);
         ctx.fillStyle = light;
         ctx.fillRect(0, 0, size, size);
       }
@@ -312,17 +314,17 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         const part = all.slice(0, Math.max(2, Math.ceil(all.length * progress)));
         const from = all[0];
         const to = all[all.length - 1];
-        ctx.strokeStyle = "rgba(244,181,68,0.3)";
+        ctx.strokeStyle = art.routeGlow;
         ctx.lineWidth = 14;
         line(part);
         const warm = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
-        warm.addColorStop(0, "#F4B544");
-        warm.addColorStop(0.5, "#F0784F");
-        warm.addColorStop(1, "#C4471F");
+        warm.addColorStop(0, art.route[0]);
+        warm.addColorStop(0.5, art.route[1]);
+        warm.addColorStop(1, art.route[2]);
         ctx.strokeStyle = warm;
         ctx.lineWidth = 4.5;
         line(part);
-        ctx.strokeStyle = "rgba(255,250,240,0.95)";
+        ctx.strokeStyle = art.spark;
         ctx.lineWidth = 1.6;
         ctx.setLineDash([1, 8]);
         ctx.lineDashOffset = still ? 0 : -t / 45;
@@ -337,7 +339,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         const leg = Math.floor(ride);
         const way = legPoints(points[leg], points[leg + 1], view);
         const p = way[Math.round(ease(ride - leg) * (way.length - 1))];
-        if (p) drawVehicle(ctx, stops[leg].mode, p[0], p[1]);
+        if (p) drawVehicle(ctx, stops[leg].mode, p[0], p[1], art);
       }
 
       // Pins first, then names that cover neither a pin nor each other.
@@ -365,7 +367,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           ) ?? [tipX, tipY - 20];
         if (isEnd && !still && pop === 1) {
           const wave = ((t - appear) % 1800) / 1800;
-          ctx.strokeStyle = `rgba(240,120,79,${0.55 * (1 - wave)})`;
+          ctx.strokeStyle = `rgba(${art.pulse},${0.55 * (1 - wave)})`;
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(tipX, tipY, 4 + 20 * wave, 0, 2 * Math.PI);
@@ -373,21 +375,21 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         }
         const angle = Math.atan2(tipY - y, tipX - x);
         const r = 10 * pop;
-        ctx.fillStyle = "rgba(240,120,79,0.25)";
+        ctx.fillStyle = art.pinHalo;
         ctx.beginPath();
         ctx.arc(x, y, (isEnd ? 16 : 13) * pop, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.fillStyle = isEnd ? "#B23D18" : "#F0784F";
+        ctx.fillStyle = isEnd ? art.pinEnd : art.pin;
         ctx.beginPath();
         ctx.arc(x, y, r, angle + 0.75, angle - 0.75 + 2 * Math.PI);
         ctx.lineTo(x + (tipX - x) * pop, y + (tipY - y) * pop);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#FFFAF1";
+        ctx.fillStyle = art.pinFace;
         ctx.beginPath();
         ctx.arc(x, y, r * 0.7, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.fillStyle = "#8F2F12";
+        ctx.fillStyle = art.pinText;
         ctx.fillText(String(i + 1), x, y + 0.5);
         taken.push([x - 10, y - 10, 20, 20]);
         shown.push({ i, x, y, pop });
@@ -419,26 +421,26 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         );
         if (!box) continue;
         taken.push(box);
-        ctx.fillStyle = "rgba(255,252,246,0.92)";
+        ctx.fillStyle = art.label;
         ctx.beginPath();
         ctx.roundRect(...box, 10);
         ctx.fill();
-        ctx.fillStyle = "#123F4A";
+        ctx.fillStyle = art.labelText;
         ctx.fillText(label, box[0] + box[2] / 2, box[1] + 10.5);
       }
 
-      if (open === 1) drawCompass(ctx, ...compass());
+      if (open === 1) drawCompass(ctx, ...compass(), art);
 
       ctx.restore();
       if (globe > 0) {
         frameShape();
-        ctx.strokeStyle = `rgba(255,240,210,${0.85 * globe})`;
+        ctx.strokeStyle = `rgba(${art.rim},${0.85 * globe})`;
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
       if (open > 0) {
         frameShape();
-        ctx.strokeStyle = `rgba(255,251,244,${open})`;
+        ctx.strokeStyle = `rgba(${art.frame},${open})`;
         ctx.lineWidth = 4;
         ctx.stroke();
       }
@@ -498,6 +500,13 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     });
     onScreen.observe(canvas);
 
+    // Follow the light or dark switch without restarting the animation.
+    const theme = new MutationObserver(() => {
+      art = currentArt();
+      redraw();
+    });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
@@ -517,6 +526,7 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       cancelled = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      theme.disconnect();
       onScreen.disconnect();
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);

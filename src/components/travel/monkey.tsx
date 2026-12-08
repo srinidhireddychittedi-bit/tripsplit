@@ -16,11 +16,11 @@ export function Monkey({ className, hop = false }: { className?: string; hop?: b
         strokeWidth="6"
         strokeLinecap="round"
       />
-      <rect x="66" y="68" width="24" height="32" rx="10" fill="#3E93A3" />
-      <rect x="72" y="80" width="14" height="12" rx="4" fill="#0E5E6F" />
+      <rect x="66" y="68" width="24" height="32" rx="10" fill="#B8862B" />
+      <rect x="72" y="80" width="14" height="12" rx="4" fill="#7A5712" />
       <ellipse cx="58" cy="94" rx="21" ry="24" fill="#b9825a" />
       <ellipse cx="55" cy="97" rx="12" ry="16" fill="#f4dcc0" />
-      <path d="M66 72c4 8 4 22 0 28" fill="none" stroke="#0E5E6F" strokeWidth="4" />
+      <path d="M66 72c4 8 4 22 0 28" fill="none" stroke="#7A5712" strokeWidth="4" />
       <g fill="#a8744f">
         <ellipse cx="46" cy="119" rx="10" ry="6" />
         <ellipse cx="72" cy="119" rx="10" ry="6" />
@@ -65,7 +65,7 @@ export function Monkey({ className, hop = false }: { className?: string; hop?: b
       </g>
       <path d="M35 26c3-24 43-24 46 0Z" fill="#f6d9a8" />
       <ellipse cx="58" cy="27" rx="34" ry="6" fill="#efc98c" />
-      <path d="M37 21c12 4 30 4 42 0" fill="none" stroke="#c9a7d8" strokeWidth="5" />
+      <path d="M37 21c12 4 30 4 42 0" fill="none" stroke="#1C1A17" strokeWidth="5" />
     </svg>
   );
 }

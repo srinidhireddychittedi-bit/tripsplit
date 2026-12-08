@@ -4,6 +4,7 @@ import { SetupNotice } from "@/components/setup-notice";
 import { Horizon } from "@/components/travel/horizon";
 import { Monkey } from "@/components/travel/monkey";
 import { Postmark } from "@/components/travel/postmark";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { DemoButton } from "@/features/auth/demo-button";
 import { TransferRow } from "@/features/balances/transfer-row";
@@ -33,9 +34,12 @@ export default function Home() {
     <>
       <header className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         <Logo />
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/auth/login">Sign in</Link>
-        </Button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/auth/login">Sign in</Link>
+          </Button>
+        </div>
       </header>
 
       <PageContainer className="grid gap-16 py-6 sm:gap-24 sm:py-12">

@@ -1,6 +1,7 @@
 import { AppNav } from "@/components/app-nav";
 import { Logo } from "@/components/logo";
 import { SubmitButton } from "@/components/submit-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { signOut } from "@/features/auth/actions";
 import { requireUser } from "@/server/auth";
 import { LogOut } from "lucide-react";
@@ -20,6 +21,7 @@ export default async function AppLayout({
           <Logo href="/dashboard" />
           <div className="flex items-center gap-2">
             <AppNav />
+            <ThemeToggle />
             <form action={signOut}>
               <SubmitButton variant="ghost" size="sm" pendingLabel="Signing out…">
                 <LogOut aria-hidden /> Sign out

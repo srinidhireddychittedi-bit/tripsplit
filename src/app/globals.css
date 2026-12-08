@@ -4,40 +4,113 @@
 
 @layer base {
   :root {
-    /* Golden hour: sand and sky, ocean teal, sunset. */
-    --background: 39 78% 93%; /* #FBF1DF sand */
-    --card: 39 100% 97%; /* #FFFAF1 */
-    --card-foreground: 192 61% 18%;
-    --popover: 39 100% 97%;
-    --popover-foreground: 192 61% 18%;
-    --foreground: 192 61% 18%; /* #123F4A deep sea ink */
-    --primary: 191 78% 25%; /* #0E5E6F ocean teal */
-    --primary-foreground: 39 100% 97%;
-    --secondary: 190 47% 90%;
-    --secondary-foreground: 192 61% 18%;
-    --muted: 40 67% 88%;
-    --muted-foreground: 191 18% 36%;
-    --accent: 21 86% 91%;
-    --accent-foreground: 192 61% 18%;
-    /* Sunset, dark enough for small text */
-    --coral: 14 76% 40%; /* #B23D18 */
-    --coral-foreground: 39 100% 97%;
-    --sage: 39 67% 74%; /* #E9C98F dune */
-    --sky: 192 52% 78%; /* #A9D8E4 */
-    --peach: 15 84% 63%; /* #F0784F sunset glow */
-    --sun: 39 89% 61%; /* #F4B544 */
-    --lavender: 250 41% 91%; /* used rarely */
-    --destructive: 0 66% 40%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 39 52% 84%;
-    --input: 39 40% 73%;
-    --ring: 191 78% 25%;
+    /* Ivory and gold by day. */
+    --background: 42 56% 96%; /* #FBF8F1 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 36 10% 10%; /* #1C1A17 */
+    --popover: 0 0% 100%; /* #FFFFFF */
+    --popover-foreground: 36 10% 10%; /* #1C1A17 */
+    --foreground: 36 10% 10%; /* #1C1A17 */
+    --primary: 36 10% 10%; /* #1C1A17 */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+    --secondary: 42 41% 92%; /* #F3EEE2 */
+    --secondary-foreground: 36 10% 10%; /* #1C1A17 */
+    --muted: 41 42% 93%; /* #F4EFE4 */
+    --muted-foreground: 39 10% 34%; /* #5E584D */
+    --accent: 41 81% 92%; /* #FBF0D9 */
+    --accent-foreground: 36 10% 10%; /* #1C1A17 */
+    --coral: 39 80% 31%; /* #8E6210 */
+    --coral-foreground: 0 0% 100%; /* #FFFFFF */
+    --sage: 42 54% 82%; /* #EADBB8 */
+    --sky: 42 67% 89%; /* #F6EBD2 */
+    --peach: 40 77% 60%; /* #E8B44A */
+    --sun: 40 77% 60%; /* #E8B44A */
+    --lavender: 41 37% 90%; /* #EFE9DC */
+    --destructive: 4 76% 40%; /* #B42318 */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    --border: 40 33% 86%; /* #E7DFCF */
+    --input: 40 26% 75%; /* #CFC4AE */
+    --ring: 39 80% 31%; /* #8E6210 */
+    /* Illustrations: champagne sky, sand, gold, ink. */
+    --art-sky: #F6EBD2;
+    --art-sky-2: #F3DDB6;
+    --art-sky-3: #EFE4CC;
+    --art-sun: #E8B44A;
+    --art-sun-glow: rgba(232, 180, 74, 0.28);
+    --art-mount: #D8C7A2;
+    --art-mount-2: #C4AC7C;
+    --art-snow: #FFFDF7;
+    --art-dune: #EADBB8;
+    --art-dune-2: #D6BE8A;
+    --art-tree: #1C1A17;
+    --art-water: #C9D8D6;
+    --art-water-2: #A9C1BF;
+    --art-trail: #8E6210;
+    --art-paper: #FFFFFF;
+    --art-ink: #1C1A17;
+    --art-map: #F8EFDB;
+    --art-contour: #E7D5AE;
+    --art-route-glow: rgba(232, 180, 74, 0.45);
+    --art-star: transparent;
+    --chart-1: #1C1A17;
+    --chart-2: #B8862B;
     --radius: 0.875rem;
+  }
+  .dark {
+    /* Black and white by night, with the same gold. */
+    --background: 0 0% 0%; /* #000000 */
+    --card: 240 5% 7%; /* #121214 */
+    --card-foreground: 0 0% 100%; /* #FFFFFF */
+    --popover: 240 5% 7%; /* #121214 */
+    --popover-foreground: 0 0% 100%; /* #FFFFFF */
+    --foreground: 0 0% 100%; /* #FFFFFF */
+    --primary: 40 77% 60%; /* #E8B44A */
+    --primary-foreground: 0 0% 4%; /* #0A0A0A */
+    --secondary: 240 5% 12%; /* #1C1C1F */
+    --secondary-foreground: 0 0% 100%; /* #FFFFFF */
+    --muted: 240 6% 10%; /* #18181B */
+    --muted-foreground: 240 5% 72%; /* #B4B4BB */
+    --accent: 39 32% 10%; /* #231D12 */
+    --accent-foreground: 0 0% 100%; /* #FFFFFF */
+    --coral: 39 82% 67%; /* #F0C064 */
+    --coral-foreground: 240 5% 7%; /* #121214 */
+    --sage: 38 26% 18%; /* #3A3122 */
+    --sky: 40 26% 7%; /* #16130D */
+    --peach: 40 77% 60%; /* #E8B44A */
+    --sun: 40 77% 60%; /* #E8B44A */
+    --lavender: 240 6% 13%; /* #1E1E22 */
+    --destructive: 4 86% 58%; /* #F04438 */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    --border: 240 6% 16%; /* #26262B */
+    --input: 240 5% 24%; /* #3A3A40 */
+    --ring: 40 77% 60%; /* #E8B44A */
+    --art-sky: #0B0B0D;
+    --art-sky-2: #120F0A;
+    --art-sky-3: #0E0E12;
+    --art-sun: #E8B44A;
+    --art-sun-glow: rgba(232, 180, 74, 0.35);
+    --art-mount: #1E1E22;
+    --art-mount-2: #2A2A30;
+    --art-snow: #C9C2B0;
+    --art-dune: #221E17;
+    --art-dune-2: #33291A;
+    --art-tree: #B8862B;
+    --art-water: #15181B;
+    --art-water-2: #1F2428;
+    --art-trail: #E8B44A;
+    --art-paper: #1A1A1D;
+    --art-ink: #F5F1E8;
+    --art-map: #141416;
+    --art-contour: #2A2620;
+    --art-route-glow: rgba(232, 180, 74, 0.3);
+    --art-star: #FFF3D6;
+    --chart-1: #F5F1E8;
+    --chart-2: #E8B44A;
   }
   * {
     @apply border-border;
   }
-  /* Morning sky fading into sand, behind every page. */
+  /* A soft champagne glow at the top of every page. */
   html {
     background: hsl(var(--background));
   }
@@ -54,6 +127,11 @@
     font-family: var(--font-display), Georgia, serif;
     font-weight: 500;
     letter-spacing: -0.01em;
+  }
+  /* By night, headings are white; gold stays for the accents. */
+  .dark h1.text-primary,
+  .dark h2.text-primary {
+    color: hsl(var(--foreground));
   }
   h1 {
     font-size: 2.35rem;
@@ -103,6 +181,70 @@
     animation: hop 2.4s ease-in-out 3;
     transform-origin: 50% 100%;
   }
+}
+
+/* Gentle, slow motion in the pictures; none at all with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .art-twinkle {
+    animation: twinkle 3.2s ease-in-out infinite;
+  }
+  .art-glow {
+    animation: glow 4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art-march {
+    animation: march 1.6s linear infinite;
+  }
+  .art-drift {
+    animation: drift 6s ease-in-out infinite;
+  }
+  .art-float {
+    animation: float 5s ease-in-out infinite;
+  }
+  .art-bob {
+    animation: bob 3s ease-in-out infinite;
+  }
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.08s;
+  }
+  .rise-3 {
+    animation-delay: 0.16s;
+  }
+  .rise-4 {
+    animation-delay: 0.24s;
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes march {
+  to { stroke-dashoffset: -16; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(6px, -3px); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes hop {
