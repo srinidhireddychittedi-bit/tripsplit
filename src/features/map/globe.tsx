@@ -185,8 +185,10 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
     /** Sea, land, grid and scenery: everything that sits under the route. */
     const paintGround = (t: number, view: LonLat, open: number, shape: Land | null) => {
       const ocean = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size / 2, size / 2, size * 0.55);
-      ocean.addColorStop(0, "#E2F3F6");
-      ocean.addColorStop(1, "#7FC4CF");
+      // Deep lagoon on the globe; a lighter sea on the close-up map.
+      ocean.addColorStop(0, "#D6F2F5");
+      ocean.addColorStop(0.55, "#86CDD9");
+      ocean.addColorStop(1, open > 0.5 ? "#6DBBCA" : "#2B8599");
       ctx.fillStyle = ocean;
       ctx.fillRect(0, 0, size, size);
 
@@ -197,9 +199,9 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         ctx.strokeStyle = "rgba(255,250,235,0.9)";
         ctx.lineWidth = 7 * open;
         if (open > 0) ctx.stroke();
-        ctx.fillStyle = open > 0.5 ? "#F2DFB4" : "#EED7A6";
+        ctx.fillStyle = open > 0.5 ? "#F6E4B8" : "#F3D9A0";
         ctx.fill();
-        ctx.strokeStyle = "#D9AE6C";
+        ctx.strokeStyle = "#D29F5A";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -247,6 +249,29 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           half * (1 - open) + 28 * open,
         );
       };
+      // A golden atmosphere and a few twinkles around the globe, fading as the map opens.
+      const globe = 1 - open;
+      if (globe > 0) {
+        const c = size / 2;
+        const halo = ctx.createRadialGradient(c, c, round * 0.96, c, c, Math.min(c, round * 1.16));
+        halo.addColorStop(0, `rgba(244,181,68,${0.55 * globe})`);
+        halo.addColorStop(0.45, `rgba(240,120,79,${0.2 * globe})`);
+        halo.addColorStop(1, "rgba(240,120,79,0)");
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, size, size);
+        for (let i = 0; i < 9; i++) {
+          const angle = i * 2.4 + 0.6;
+          const reach = round * (1.06 + 0.08 * ((i * 7) % 3));
+          const glow = 0.5 + 0.5 * Math.sin(t / 380 + i * 1.7);
+          const x = c + Math.cos(angle) * reach;
+          const y = c + Math.sin(angle) * reach;
+          if (x < 4 || y < 4 || x > size - 4 || y > size - 4) continue;
+          ctx.fillStyle = `rgba(255,236,190,${(0.35 + 0.6 * glow) * globe})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 1 + 1.3 * glow, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
       frameShape();
       ctx.clip();
 
@@ -265,24 +290,45 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
         }
       }
 
-      // The route, glowing, one leg after another.
+      // Sunlight from the upper left and a deeper limb make it read as a sphere.
+      if (globe > 0) {
+        const c = size / 2;
+        const light = ctx.createRadialGradient(c - round * 0.38, c - round * 0.42, 0, c, c, round);
+        light.addColorStop(0, `rgba(255,250,235,${0.42 * globe})`);
+        light.addColorStop(0.42, "rgba(255,250,235,0)");
+        light.addColorStop(0.78, "rgba(18,63,74,0)");
+        light.addColorStop(1, `rgba(18,63,74,${0.32 * globe})`);
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      // The route, glowing, one leg after another, with light running along it.
       ctx.lineCap = "round";
       for (let i = 1; i < points.length; i++) {
         const progress = ease((t - legsStart - (i - 1) * LEG_MS) / LEG_MS);
         if (progress === 0) break;
         const all = legPoints(points[i - 1], points[i], view);
+        if (all.length < 2) continue;
         const part = all.slice(0, Math.max(2, Math.ceil(all.length * progress)));
-        ctx.strokeStyle = "rgba(240,120,79,0.28)";
-        ctx.lineWidth = 12;
+        const from = all[0];
+        const to = all[all.length - 1];
+        ctx.strokeStyle = "rgba(244,181,68,0.3)";
+        ctx.lineWidth = 14;
         line(part);
-        ctx.strokeStyle = "rgba(247,185,161,0.85)";
-        ctx.lineWidth = 6;
+        const warm = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
+        warm.addColorStop(0, "#F4B544");
+        warm.addColorStop(0.5, "#F0784F");
+        warm.addColorStop(1, "#C4471F");
+        ctx.strokeStyle = warm;
+        ctx.lineWidth = 4.5;
         line(part);
-        ctx.strokeStyle = "#B23D18";
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([2, 7]);
+        ctx.strokeStyle = "rgba(255,250,240,0.95)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([1, 8]);
+        ctx.lineDashOffset = still ? 0 : -t / 45;
         line(part);
         ctx.setLineDash([]);
+        ctx.lineDashOffset = 0;
       }
 
       // The group on its way, in whatever each leg travels by.
@@ -317,6 +363,14 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
           PIN_LEANS.map(([dx, dy]): [number, number] => [tipX + dx, tipY + dy]).find(
             ([hx, hy]) => !shown.some((o) => Math.hypot(o.x - hx, o.y - hy) < 20),
           ) ?? [tipX, tipY - 20];
+        if (isEnd && !still && pop === 1) {
+          const wave = ((t - appear) % 1800) / 1800;
+          ctx.strokeStyle = `rgba(240,120,79,${0.55 * (1 - wave)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 4 + 20 * wave, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
         const angle = Math.atan2(tipY - y, tipX - x);
         const r = 10 * pop;
         ctx.fillStyle = "rgba(240,120,79,0.25)";
@@ -376,6 +430,12 @@ export function Globe({ stops }: { stops: GlobeStop[] }) {
       if (open === 1) drawCompass(ctx, ...compass());
 
       ctx.restore();
+      if (globe > 0) {
+        frameShape();
+        ctx.strokeStyle = `rgba(255,240,210,${0.85 * globe})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
       if (open > 0) {
         frameShape();
         ctx.strokeStyle = `rgba(255,251,244,${open})`;

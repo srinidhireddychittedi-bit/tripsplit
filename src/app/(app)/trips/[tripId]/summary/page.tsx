@@ -13,8 +13,8 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Summary" };
 
 // Validated together for colour-vision deficiencies on a light surface.
-const BLUE = "#2a78d6";
-const ORANGE = "#eb6834";
+const TEAL = "#0E5E6F";
+const SUNSET = "#E0683F";
 
 export default async function SummaryPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -34,7 +34,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ tripId
     expenses.map(toLedger),
   );
   const money = (minor: number) => formatMoney(minor, trip.currency_code);
-  const spent = [{ name: "Spent", color: BLUE }];
+  const spent = [{ name: "Spent", color: TEAL }];
 
   return (
     <PageContainer className="grid max-w-2xl gap-4">
@@ -54,8 +54,8 @@ export default async function SummaryPage({ params }: { params: Promise<{ tripId
             <BarList
               title="Paid and consumed, per person"
               series={[
-                { name: "Paid", color: BLUE },
-                { name: "Share of costs", color: ORANGE },
+                { name: "Paid", color: TEAL },
+                { name: "Share of costs", color: SUNSET },
               ]}
               rows={sheet.balances.map((b) => ({
                 label: names.get(b.memberId) ?? "Someone",

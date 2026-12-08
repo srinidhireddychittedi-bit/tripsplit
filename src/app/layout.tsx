@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +11,8 @@ export const viewport: Viewport = { themeColor: "#FBF1DF" };
 
 // Two families only. next/font serves them from this site and sizes a
 // fallback to match, so text shows at once without jumping.
-const sans = Manrope({ subsets: ["latin"], display: "swap" });
-const display = Cormorant_Garamond({
+const sans = Inter({ subsets: ["latin"], display: "swap" });
+const display = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600"],

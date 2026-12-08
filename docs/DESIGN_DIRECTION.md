@@ -20,7 +20,7 @@ Palette "golden hour": a morning sky fading into sand, ocean teal and a sunset a
 | Sky | `#A9D8E4` | sky, sea, tints |
 | Dune | `#E9C98F` | land, hills |
 
-- Two fonts: Cormorant Garamond (headings, 500 and 600, with italics) and Manrope (interface and all
+- Two fonts: Playfair Display (headings, 500 and 600, with italics) and Inter (interface and all
   money). Chosen by comparing six pairings on the same page; both draw the ₹ sign themselves.
 - Travel pieces, each with a job: postcard (route preview), postmark (trip start date), ticket (a
   payment), trail (order of steps), horizon (foot of home, dashboard and sign-in), vignette (trip card).

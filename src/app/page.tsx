@@ -43,8 +43,8 @@ export default function Home() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <section className="grid justify-items-start gap-5">
             <p className="eyebrow">A shared travel journal</p>
-            <h1 className="text-[3.4rem] leading-[0.98] text-primary sm:text-[4.75rem]">
-              Plan the trip together. <em className="font-semibold text-coral">Settle up</em> without the
+            <h1 className="text-[2.9rem] leading-[1.04] text-primary sm:text-[4rem]">
+              Plan the trip together. <em className="text-coral">Settle up</em> without the
               spreadsheet.
             </h1>
             <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
