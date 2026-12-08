@@ -47,6 +47,23 @@ charges each cost only to the people who shared it, and works out the shortest w
   settings.
 - **Demo:** a private sample trip for each visitor, with no account and no shared password.
 
+## Extra features (beyond the core brief)
+
+All of these work on the deployed site.
+
+- **Pre-filled private demo** for every visitor, with a guided tour and a restart button.
+- **Route map and animated globe** ("Watch the journey") drawn from real OpenStreetMap places.
+- **Place search while typing** ("Hyd", "Bang", "Del"), old city names (Bombay, Madras, Bangalore)
+  understood, an explicit choice from the list, and custom places kept without invented coordinates.
+- **Automatic refresh**: open trip pages check for changes every 10 seconds and update, so others'
+  edits appear without reloading.
+- **Invitation links that expire** after 1, 7 or 30 days (or never), and can be revoked.
+- **Marking payments as paid** after closing, guarded against duplicates and overpayment; trips can
+  be reopened.
+- **Audited membership corrections** and an admin override, both with a recorded reason.
+- **Password reset by email.**
+- **Light and dark themes**, mobile-first layout, reduced-motion support.
+
 ## Screenshots
 
 Taken from the demo trip.
@@ -215,7 +232,7 @@ project.
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable (browser-safe) key |
-| `LOCATIONIQ_API_KEY` | Optional, server only. Place suggestions while typing (LocationIQ free plan: 5,000 requests a day, 2 a second, answers kept up to 48 hours, "Search by LocationIQ.com" link shown). Without it, places are looked up when the field is left. |
+| `LOCATIONIQ_API_KEY` | Optional, server only. Faster place suggestions while typing (LocationIQ free plan: 5,000 requests a day, 2 a second, "Search by LocationIQ.com" link shown). Without it, suggestions come from Photon (OpenStreetMap, no key, slower and fair-use limited). |
 
 Keep real values in `.env.local`, which is not committed. Without them the public pages load but
 sign-in and trips do not work. The place lookup needs no key.
@@ -246,20 +263,25 @@ Step by step, with a smoke test and release checklist: [docs/DEPLOYMENT.md](docs
 
 ## Known limitations
 
-- No live sync: changes by others appear on reload.
-- No password reset (it depends on email delivery).
+- Sync is by polling every 10 seconds, not instant push.
+- Password reset links from Supabase's default email open only in the browser that asked for them;
+  a custom template (`supabase/templates/recovery.html`) fixes this but needs custom SMTP on the
+  hosted project. Supabase's built-in email sends only a few messages an hour.
+- Trip name, dates and currency cannot be edited after creation (needs a new database function).
 - No CAPTCHA or automatic cleanup for demo accounts.
 - Payments are only recorded; the app does not move money.
-- Place lookups are not saved, so the map looks each stop up again (cached on the server). If the
-  service is down, the trip still works and stops are listed beside the map.
+- Place lookups are not saved with stops yet (a migration awaits approval), so the map looks them up
+  after the page loads (cached on the server). If the service is down, the trip still works and
+  stops are listed beside the map.
 - Each person has one membership window per trip; an admin puts a returning person back.
-- Security headers and invitation expiry are proposed but not yet applied
+- Security headers are proposed but not yet applied
   ([docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)).
+- The first visit to a page after a quiet spell can take a few seconds while the server starts.
 
 ## Credits
 
 Places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), via
-[Nominatim](https://nominatim.org/). Land shapes from Natural Earth. This project started from the
+[Nominatim](https://nominatim.org/) and [Photon](https://photon.komoot.io/). Land shapes from Natural Earth. This project started from the
 official Next.js [`with-supabase` example](https://github.com/vercel/next.js/tree/canary/examples/with-supabase).
 
 ## Documentation

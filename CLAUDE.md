@@ -10,7 +10,7 @@ deploys). Task 2 done: all money, split, balance, settlement and route rules are
 do not re-implement. Import from `@/domain`. Task 3 done: trips, invitations, roles,
 leaving and audited time corrections. Expenses, balances, settlement suggestions and
 charts are done, as are the route editor, trip close and marking settlements paid (migration 0006
-is applied), and 0007 (inherited travel mode, payment guards) is applied too. Not built: realtime.
+is applied), and 0007 (inherited travel mode, payment guards) is applied too. Live updates are polling of `trips.revision` (every 10 s); password reset is built.
 
 ## Read before changing things
 
