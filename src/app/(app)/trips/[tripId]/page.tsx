@@ -11,6 +11,7 @@ import { RoutePreview } from "@/features/map/route-preview";
 import { AddStopLink } from "@/features/route/add-stop-link";
 import { RouteCard } from "@/features/route/route-card";
 import { loadTrip } from "@/features/trips/context";
+import { TripSettings } from "@/features/trips/settings-form";
 import { formatDate } from "@/lib/datetime";
 import { Plus, Scale, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
@@ -42,7 +43,7 @@ export default async function TripPage({
           me?.role === "admin" ? " Reopen it from Balances to edit it again." : ""
         }`
       : me?.left_at
-        ? "You have left this trip, so you can look but not change the route."
+        ? "A departure is recorded for you, so you can look but not change the route."
         : undefined;
 
   return (
@@ -81,6 +82,8 @@ export default async function TripPage({
           </Link>
         </Button>
       </nav>
+
+      {canWrite && me?.role === "admin" && <TripSettings trip={trip} />}
 
       {trip.is_demo && <DemoGuide tripId={trip.id} />}
 

@@ -23,7 +23,7 @@ export async function getTrip(tripId: string) {
   const { data, error } = await supabase
     .from("trips")
     .select(
-      "id, name, start_date, end_date, status, is_demo, currency_code, timezone, route_version, ledger_version, trip_members(id, user_id, display_name, role, joined_at, left_at, version), route_stops(id, name, position, arrival_at, departure_at, stay_minutes, notes), route_segments(id, from_stop_id, mode, notes)",
+      "id, name, start_date, end_date, status, is_demo, currency_code, timezone, version, route_version, ledger_version, trip_members(id, user_id, display_name, role, joined_at, left_at, version), route_stops(id, name, position, arrival_at, departure_at, stay_minutes, notes), route_segments(id, from_stop_id, mode, notes)",
     )
     .eq("id", tripId)
     .maybeSingle();

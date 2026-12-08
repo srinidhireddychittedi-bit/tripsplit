@@ -32,6 +32,9 @@ export function MemberCard({
   const hidden = { tripId, memberId: member.id, version: member.version };
   const active = member.left_at === null;
   const isAdmin = member.role === "admin";
+  const now = new Date();
+  const joinsLater = new Date(member.joined_at) > now;
+  const leavesLater = member.left_at !== null && new Date(member.left_at) > now;
 
   return (
     <Card>
@@ -45,11 +48,17 @@ export function MemberCard({
             )}
           </p>
           <Badge variant={isAdmin ? "default" : "outline"}>{isAdmin ? "Admin" : "Member"}</Badge>
-          {!active && <Badge variant="secondary">Left</Badge>}
+          {!active && <Badge variant="secondary">{leavesLater ? "Leaving" : "Left"}</Badge>}
+          {joinsLater && <Badge variant="secondary">Joining</Badge>}
         </div>
         <p className="text-sm text-muted-foreground">
-          Joined {formatDateTime(member.joined_at, timeZone)}
-          {member.left_at && <> · Left {formatDateTime(member.left_at, timeZone)}</>}
+          {joinsLater ? "Joins" : "Joined"} {formatDateTime(member.joined_at, timeZone)}
+          {member.left_at && (
+            <>
+              {" "}
+              · {leavesLater ? "Leaves" : "Left"} {formatDateTime(member.left_at, timeZone)}
+            </>
+          )}
         </p>
         {canManage && (
           <details className="reveal text-sm">
@@ -64,7 +73,7 @@ export function MemberCard({
                   variant="outline"
                 />
               )}
-              {active && (
+              {active && !joinsLater && (
                 <ActionForm
                   action={markLeft}
                   hidden={hidden}
@@ -73,16 +82,20 @@ export function MemberCard({
                   variant="outline"
                 />
               )}
-              {/* Not keyed by version: remounting would drop the result message. */}
+              {/* Only the fields are keyed: keying the form would drop its message. */}
               <ActionForm
                 action={correctTimes}
                 hidden={hidden}
                 submitLabel="Save corrected times"
                 pendingLabel="Saving…"
               >
+                {/* Remounted when the member changes, so the form never pairs old
+                    values with the new version and undoes someone's correction. */}
+                <div key={member.version} className="grid gap-3">
                 <p className="text-muted-foreground">
                   Correct the times ({timeZone}). Every change is recorded. Leave “Left” empty if
-                  they are still on the trip.
+                  they are still on the trip. Future times up to the end of the trip are allowed; once
+                  a departure is entered, that person can view the trip but not change it.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1">
@@ -110,6 +123,7 @@ export function MemberCard({
                 <div className="grid gap-1">
                   <Label htmlFor={`reason-${member.id}`}>Reason</Label>
                   <Input id={`reason-${member.id}`} name="reason" maxLength={500} required />
+                </div>
                 </div>
               </ActionForm>
             </div>

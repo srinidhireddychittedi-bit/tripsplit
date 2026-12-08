@@ -22,3 +22,16 @@ export const newTripSchema = z
     message: "The trip cannot end before it starts.",
     path: ["endDate"],
   });
+
+export const tripSettingsSchema = z
+  .object({
+    tripId: z.uuid(),
+    version: z.coerce.number().int().positive(),
+    name: name("a trip name"),
+    startDate: z.iso.date("Pick a start date."),
+    endDate: z.iso.date("Pick an end date."),
+  })
+  .refine((trip) => trip.endDate >= trip.startDate, {
+    message: "The trip cannot end before it starts.",
+    path: ["endDate"],
+  });

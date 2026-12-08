@@ -3,12 +3,16 @@ import { PageContainer } from "@/components/page-container";
 import { Card, CardContent } from "@/components/ui/card";
 import { summarizeSpending } from "@/domain/analytics";
 import { calculateBalances, formatMoney } from "@/domain";
+import { settlementPosition } from "@/features/balances/position";
+import { listSettlements } from "@/features/balances/queries";
+import { TransferRow } from "@/features/balances/transfer-row";
 import { expenseDate, listExpenses, toLedger } from "@/features/expenses/queries";
 import { categoryLabel } from "@/features/expenses/schema";
 import { BarList } from "@/features/summary/bar-list";
 import { loadTrip } from "@/features/trips/context";
 import { formatDate } from "@/lib/datetime";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Summary" };
 
@@ -19,9 +23,10 @@ const GOLD = "var(--chart-2)";
 
 export default async function SummaryPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  const [{ trip, names }, expenses] = await Promise.all([
+  const [{ trip, names }, expenses, settlements] = await Promise.all([
     loadTrip(tripId, "/summary"),
     listExpenses(tripId),
+    listSettlements(tripId),
   ]);
   const spending = summarizeSpending(
     expenses.map((e) => ({
@@ -35,6 +40,22 @@ export default async function SummaryPage({ params }: { params: Promise<{ tripId
     expenses.map(toLedger),
   );
   const money = (minor: number) => formatMoney(minor, trip.currency_code);
+  // A closed trip shows the payments saved at closing; an open one, what would
+  // settle it today.
+  const closed = trip.status === "closed";
+  const position = settlementPosition(
+    trip.trip_members.map((m) => m.id),
+    expenses.map(toLedger),
+    settlements,
+  );
+  const payments = closed
+    ? settlements.map((s) => ({
+        from: s.from_member_id,
+        to: s.to_member_id,
+        amount: s.amount_minor,
+        status: s.status === "paid" ? "Paid" : "Not paid",
+      }))
+    : (position?.plan.transfers.map((t) => ({ ...t, status: null })) ?? null);
   const spent = [{ name: "Spent", color: INK }];
 
   return (
@@ -51,6 +72,34 @@ export default async function SummaryPage({ params }: { params: Promise<{ tripId
         <p className="text-sm text-muted-foreground">Add expenses to see the breakdown.</p>
       ) : (
         <>
+          {payments && (
+            <Card>
+              <CardContent className="grid gap-3 p-6">
+                <h2 className="text-primary">
+                  {closed ? "Final settlement" : "Settlement so far"}
+                </h2>
+                {payments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nobody owes anything.</p>
+                ) : (
+                  <ul className="grid gap-2">
+                    {payments.map((p) => (
+                      <TransferRow
+                        key={`${p.from}-${p.to}-${p.amount}-${p.status}`}
+                        from={names.get(p.from) ?? "Someone"}
+                        to={names.get(p.to) ?? "Someone"}
+                        amount={money(p.amount)}
+                      >
+                        {p.status && <p className="text-sm text-muted-foreground">{p.status}</p>}
+                      </TransferRow>
+                    ))}
+                  </ul>
+                )}
+                <Link href={`/trips/${trip.id}/balances`} className="text-sm text-primary underline">
+                  {closed ? "Mark payments on Balances" : "See balances"}
+                </Link>
+              </CardContent>
+            </Card>
+          )}
           {sheet.ok && (
             <BarList
               title="Paid and consumed, per person"
