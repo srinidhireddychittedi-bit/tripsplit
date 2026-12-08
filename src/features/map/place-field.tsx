@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Check, Loader2, MapPin, PenLine, Search } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { locatePlace } from "./actions";
 import { preciseName, type Place } from "./places";
 
@@ -78,12 +78,37 @@ export function PlaceField({
     onChosen?.(place);
   };
 
+  // A changed name must be settled before saving: a picked match, or kept on
+  // purpose as a custom place. Saved as typed when the map finds nothing or is
+  // not answering, so a stop is never blocked or silently dropped.
+  const input = useRef<HTMLInputElement>(null);
+  const typed = text.trim().toLowerCase();
+  const unsettled =
+    typed !== "" &&
+    typed !== defaultValue.trim().toLowerCase() &&
+    !chosen &&
+    !custom &&
+    !(
+      lookup.state !== "idle" &&
+      lookup.state !== "loading" &&
+      lookup.query.toLowerCase() === typed &&
+      (lookup.state === "failed" || lookup.places.length === 0)
+    );
+  useEffect(() => {
+    input.current?.setCustomValidity(
+      unsettled
+        ? "Pick a place from the list, or keep it as a custom place."
+        : "",
+    );
+  }, [unsettled]);
+
   const listId = `${id}-matches`;
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <Input
+          ref={input}
           id={id}
           name={name}
           value={text}
