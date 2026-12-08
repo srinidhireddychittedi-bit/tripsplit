@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseSuggestions, suggestPlaces } from "./suggest";
+import { aliasesFor, parsePhoton, parseSuggestions, suggestPlaces } from "./suggest";
 
 // Shaped like LocationIQ's documented autocomplete reply.
 const hyd = [
@@ -9,6 +9,29 @@ const hyd = [
   { lat: "17.44", lon: "78.38", class: "shop", display_place: "Hyd Mart", display_name: "Hyd Mart, Hyderabad", address: {} },
   { lat: "17.3606", lon: "78.4741", class: "place", display_place: "Hyderabad", display_name: "Hyderabad, Telangana, India", address: { name: "Hyderabad", state: "Telangana", country: "India" } },
 ];
+
+const photonHyd = { features: [
+  { geometry: { coordinates: [78.47, 17.36] }, properties: { name: "Hyderabad", state: "Telangana", country: "India", osm_key: "place" } },
+  { geometry: { coordinates: [78.4, 17.4] }, properties: { name: "Hyd Mart", city: "Hyderabad", country: "India", osm_key: "shop" } },
+] };
+const photonBlr = { features: [
+  { geometry: { coordinates: [77.59, 12.97] }, properties: { name: "Bengaluru", state: "Karnataka", country: "India", osm_key: "place" } },
+] };
+
+describe("aliasesFor", () => {
+  it("maps old names and their starts to the official name", () => {
+    expect(aliasesFor("Bang")).toEqual(["Bengaluru"]);
+    expect(aliasesFor("bombay")).toEqual(["Mumbai"]);
+    expect(aliasesFor("Ba")).toEqual([]);
+    expect(aliasesFor("Beng")).toEqual([]);
+  });
+});
+
+describe("parsePhoton", () => {
+  it("keeps places and drops shops", () => {
+    expect(parsePhoton(photonHyd)).toEqual([{ name: "Hyderabad", region: "Telangana, India", lat: 17.36, lon: 78.47 }]);
+  });
+});
 
 describe("parseSuggestions", () => {
   it("keeps places with city, state and country, drops shops and repeats", () => {
@@ -30,12 +53,24 @@ describe("suggestPlaces", () => {
     vi.unstubAllGlobals();
   });
 
-  it("is off without a key and never calls out", async () => {
+  it("uses Photon without a key, never sending a key", async () => {
     vi.stubEnv("LOCATIONIQ_API_KEY", "");
-    const fetch = vi.fn();
+    const fetch = vi.fn(async (url: string) => Response.json(url ? photonHyd : {}));
     vi.stubGlobal("fetch", fetch);
-    expect(await suggestPlaces("Hyd")).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
+    expect((await suggestPlaces("Hydp"))?.[0]).toMatchObject({ name: "Hyderabad", region: "Telangana, India" });
+    const url = new URL(fetch.mock.calls[0][0]);
+    expect(url.host).toBe("photon.komoot.io");
+    expect(url.searchParams.has("key")).toBe(false);
+  });
+
+  it("asks for the official name too when an alias is typed", async () => {
+    vi.stubEnv("LOCATIONIQ_API_KEY", "");
+    const fetch = vi.fn(async (url: string) =>
+      Response.json(url.includes("q=bengaluru") ? photonBlr : { features: [] }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    expect((await suggestPlaces("Bangx"))?.[0]?.name ?? "none").toBe("none");
+    expect((await suggestPlaces("Bang"))?.[0]).toMatchObject({ name: "Bengaluru" });
   });
 
   it("sends only the text, caches the answer and treats 404 as no matches", async () => {

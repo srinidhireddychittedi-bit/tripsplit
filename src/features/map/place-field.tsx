@@ -11,15 +11,15 @@ import { preciseName, type Place } from "./places";
 type Lookup =
   | { state: "idle" }
   | { state: "loading"; query: string }
-  | { state: "found"; query: string; places: Place[]; live?: boolean }
+  | { state: "found"; query: string; places: Place[]; live?: "locationiq" | "photon" }
   | { state: "failed"; query: string };
 
 const PAUSE_MS = 350;
 
 /**
- * A place name with explicit confirmation. Suggestions appear while typing when
- * the server has a LocationIQ key; otherwise the name is looked up when the
- * field is left or Enter is pressed (Nominatim forbids search-as-you-type),
+ * A place name with explicit confirmation. Suggestions appear while typing
+ * (LocationIQ with a key, otherwise Photon); if neither answers, the name is
+ * looked up when the field is left or Enter is pressed,
  * matches are listed with region and country, and nothing is chosen until the
  * person picks one. Any name can also be kept as a custom place ("Auntie's
  * House"): it is saved as typed and listed beside the map, never placed on it.
@@ -46,6 +46,7 @@ export function PlaceField({
   const [custom, setCustom] = useState(false);
   const asked = useRef(defaultValue.trim().toLowerCase());
   const [active, setActive] = useState(-1);
+  const [suggesting, setSuggesting] = useState(false);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(0);
 
@@ -57,13 +58,16 @@ export function PlaceField({
     if (query.length < 2) return;
     typing.current = setTimeout(() => {
       const ticket = ++latest.current;
+      setSuggesting(true);
       suggestPlace(query)
         .catch(() => null)
-        .then((places) => {
-          if (ticket !== latest.current || places === null) return;
+        .then((answer) => {
+          if (ticket !== latest.current) return;
+          setSuggesting(false);
+          if (!answer?.places) return;
           asked.current = query.toLowerCase();
           setActive(-1);
-          setLookup({ state: "found", query, places, live: true });
+          setLookup({ state: "found", query, places: answer.places, live: answer.source });
         });
     }, PAUSE_MS);
   };
@@ -76,6 +80,7 @@ export function PlaceField({
     asked.current = query.toLowerCase();
     clearTimeout(typing.current);
     latest.current++;
+    setSuggesting(false);
     setLookup({ state: "loading", query });
     locatePlace(query)
       .catch(() => null)
@@ -92,6 +97,7 @@ export function PlaceField({
   const keepAsTyped = () => {
     clearTimeout(typing.current);
     latest.current++;
+    setSuggesting(false);
     setChosen(null);
     setCustom(true);
     asked.current = text.trim().toLowerCase();
@@ -102,6 +108,7 @@ export function PlaceField({
   const choose = (place: Place) => {
     clearTimeout(typing.current);
     latest.current++;
+    setSuggesting(false);
     setCustom(false);
     setChosen(place);
     setText(preciseName(place));
@@ -140,6 +147,13 @@ export function PlaceField({
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
+        {chosen && (
+          <input
+            type="hidden"
+            name={`${name}:place`}
+            value={JSON.stringify(chosen)}
+          />
+        )}
         <Input
           ref={input}
           id={id}
@@ -188,7 +202,7 @@ export function PlaceField({
           aria-label={`Find ${label.toLowerCase()} on the map`}
           className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground transition-colors hover:text-foreground"
         >
-          {lookup.state === "loading" ? (
+          {lookup.state === "loading" || suggesting ? (
             <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
           ) : chosen ? (
             <Check className="size-4 text-coral" aria-hidden />
@@ -269,7 +283,7 @@ export function PlaceField({
                 </button>
               </li>
             </ul>
-            {lookup.live && <Attribution />}
+            {lookup.live && <Attribution source={lookup.live} />}
           </div>
         )}
         {lookup.state === "found" && lookup.places.length === 0 && (
@@ -288,13 +302,19 @@ export function PlaceField({
   );
 }
 
-/** Required by LocationIQ's free plan wherever its suggestions are shown. */
-function Attribution() {
+/** Credit for the suggestions, as each provider asks. */
+function Attribution({ source }: { source: "locationiq" | "photon" }) {
   return (
     <p className="text-[0.7rem] text-muted-foreground">
-      <a href="https://locationiq.com" target="_blank" rel="noopener noreferrer" className="underline">
-        Search by LocationIQ.com
-      </a>{" "}
+      {source === "locationiq" ? (
+        <a href="https://locationiq.com" target="_blank" rel="noopener noreferrer" className="underline">
+          Search by LocationIQ.com
+        </a>
+      ) : (
+        <a href="https://photon.komoot.io" target="_blank" rel="noopener noreferrer" className="underline">
+          Search by Photon
+        </a>
+      )}{" "}
       · © OpenStreetMap contributors
     </p>
   );
