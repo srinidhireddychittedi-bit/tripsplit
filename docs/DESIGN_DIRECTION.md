@@ -16,7 +16,8 @@
 | Powder blue | `#CFE0EA` | sky, sea |
 | Lavender | `#E4DEEE` | rare tint |
 
-- Two fonts: Instrument Serif (headings, one weight) and Figtree (interface and all money).
+- Two fonts: Cormorant Garamond (headings, 500 and 600, with italics) and Manrope (interface and all
+  money). Chosen by comparing six pairings on the same page; both draw the ₹ sign themselves.
 - Travel pieces, each with a job: postcard (route preview), postmark (trip start date), ticket (a
   payment), trail (order of steps), horizon (foot of home, dashboard and sign-in), vignette (trip card).
 - The monkey appears on the home stamp, empty states, "trip ready" and not-found. It hops three
